@@ -9,7 +9,8 @@ import {
   isTjeterEntry,
   selectionFilters,
   VEPRIMI_OPTIONS,
-  withFilter
+  withFilter,
+  withinYear
 } from "../lib/ditorEntries";
 import { PDF_ROW_LIMIT, exportEntriesExcel, exportEntriesPdf } from "../lib/entriesExport";
 import { formatMoney, plus, withKg } from "../lib/format";
@@ -35,7 +36,11 @@ const DELETE_BATCH = 100;
 // Tjetër entries are money movements: their quantity of 1 isn't kilograms, so they have no kg and no unit cost.
 const TJETER_HINT = "Tjetër: lëvizje parash, pa sasi në kg dhe pa kosto për njësi";
 
-export default function DitorTable({ refreshKey = 0 }) {
+// With `year` ("2025"), the table holds only that year's entries: Nga/Në can narrow it down, never
+// widen it. Changing the year starts again from page 1, with no rows selected and no dates, but
+// keeps the other filters, so the same filter can be followed from year to year.
+// `onFiltersChange` hears every change of the filters, for a page that shows more of the same entries.
+export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -95,6 +100,23 @@ export default function DitorTable({ refreshKey = 0 }) {
       .finally(() => setLookupsLoading(false));
   }, []);
 
+  // The year this table last showed. When the `year` prop changes, the page, the selection and the
+  // dates go with it, before the next render queries anything for the old ones.
+  const [shownYear, setShownYear] = useState(year);
+  if (year !== shownYear) {
+    setShownYear(year);
+    setPage(1);
+    setSelected({});
+    setFilters(prev => ({ ...prev, fromDate: "", toDate: "" }));
+  }
+
+  // What the entries, the totals and the exports go by: the filters, kept inside the year if one is given.
+  const queryFilters = useMemo(() => (year ? withinYear(filters, year) : filters), [filters, year]);
+
+  useEffect(() => {
+    onFiltersChange?.(filters);
+  }, [filters, onFiltersChange]);
+
   const kategoriaProdukte = filters.kategoria_id
     ? produkte.filter(p => String(p.kategoria_id) === String(filters.kategoria_id))
     : produkte;
@@ -105,7 +127,7 @@ export default function DitorTable({ refreshKey = 0 }) {
     const to = from + PAGE_SIZE - 1;
 
     setLoading(true);
-    const { data, error, count } = await entriesQuery(filters, { count: "exact" }).range(from, to);
+    const { data, error, count } = await entriesQuery(queryFilters, { count: "exact" }).range(from, to);
     if (request !== lastRequest.current) return;
 
     setLoading(false);
@@ -123,7 +145,7 @@ export default function DitorTable({ refreshKey = 0 }) {
     const edited = editedId.current;
     editedId.current = null;
     setSelected(prev => syncSelected(prev, data || [], edited));
-  }, [filters, page]);
+  }, [queryFilters, page]);
 
   // refreshKey changes after an entry is added, so the new entry shows up.
   useEffect(() => {
@@ -242,17 +264,17 @@ export default function DitorTable({ refreshKey = 0 }) {
         meta = {
           period: `${formatDate(entries[0].data)} – ${formatDate(entries[n - 1].data)}`,
           filtersText: `Vetëm ${n} ${n === 1 ? "regjistrimi i zgjedhur" : "regjistrimet e zgjedhura"} | ${describeFilters()}`,
-          filters: selectionFilters(entries, filters),
+          filters: selectionFilters(entries, queryFilters),
           fileBase: `te-dhenat_${n}-te-zgjedhura`,
           selected: true
         };
       } else {
-        entries = await fetchAllEntries(filters);
+        entries = await fetchAllEntries(queryFilters);
         meta = {
-          period: `${filters.fromDate ? formatDate(filters.fromDate) : "Fillimi"} – ${filters.toDate ? formatDate(filters.toDate) : "Sot"}`,
+          period: `${queryFilters.fromDate ? formatDate(queryFilters.fromDate) : "Fillimi"} – ${queryFilters.toDate ? formatDate(queryFilters.toDate) : "Sot"}`,
           filtersText: describeFilters(),
-          filters,
-          fileBase: `te-dhenat_${filters.fromDate || "fillimi"}_${filters.toDate || "sot"}`
+          filters: queryFilters,
+          fileBase: `te-dhenat_${queryFilters.fromDate || "fillimi"}_${queryFilters.toDate || "sot"}`
         };
       }
       if (kind === "excel") await exportEntriesExcel(entries, meta);
@@ -271,8 +293,8 @@ export default function DitorTable({ refreshKey = 0 }) {
     else runExport("pdf");
   }
 
-  // The totals rows show only while at least one filter is set, or rows are selected.
-  const hasFilters = Object.values(filters).some(Boolean);
+  // The totals rows show only while at least one filter is set (a year counts), or rows are selected.
+  const hasFilters = Object.values(queryFilters).some(Boolean);
   const selectedRows = useMemo(() => Object.values(selected), [selected]);
   const offPage = selectedRows.filter(row => !rows.some(r => r.id === row.id)).length;
   // How many rows the exports will have, and what their buttons say.
@@ -602,7 +624,7 @@ export default function DitorTable({ refreshKey = 0 }) {
           </tbody>
 
           <DitorTotals
-            filters={filters}
+            filters={queryFilters}
             reloadKey={`${refreshKey}.${changes}`}
             showFilterTotals={hasFilters && !error && totalRows > 0}
             selectedRows={selectedRows}

@@ -41,6 +41,10 @@ export default function MainLayout() {
             Forma Hyrëse
           </NavLink>
 
+          <NavLink to="/vitet" className="app-link">
+            Sipas Viteve
+          </NavLink>
+
           <NavLink to="/admin/kategoria" className="app-link">
             Organizim
           </NavLink>

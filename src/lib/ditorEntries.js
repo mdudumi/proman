@@ -255,25 +255,23 @@ export const byEntryOrder = (a, b) =>
   String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")) ||
   String(a.id ?? "").localeCompare(String(b.id ?? ""));
 
-// The same totals as entryTotals, for every entry matching the filters, added up by the
-// database (rpc_ditor_totals, supabase/migrations/20261026_ditor_totals.sql) instead of
-// downloading the entries. It returns a row per Veprimi, so Import is added into the Hyrje line
-// and Export into the Dalje line here. It doesn't count the goods entries apart, so `countMall`
-// is null: fetchTotalsWithTjeter fills it in where the totals lines need it.
-export async function fetchEntryTotals(filters) {
-  const { data, error } = await supabase.rpc("rpc_ditor_totals", {
-    p_from_date: filters.fromDate || null,
-    p_to_date: filters.toDate || null,
-    p_kategoria_id: filters.kategoria_id || null,
-    p_produkti_id: filters.produkti_id || null,
-    p_monedha_id: filters.monedha_id || null,
-    p_bleresi_id: filters.bleresi_id || null,
-    p_veprimi: filters.veprimi || null
-  });
-  if (error) throw error;
+// The filters as the database totals functions take them.
+const totalsParams = filters => ({
+  p_from_date: filters.fromDate || null,
+  p_to_date: filters.toDate || null,
+  p_kategoria_id: filters.kategoria_id || null,
+  p_produkti_id: filters.produkti_id || null,
+  p_monedha_id: filters.monedha_id || null,
+  p_bleresi_id: filters.bleresi_id || null,
+  p_veprimi: filters.veprimi || null
+});
 
+// entryTotals' shape from the database's rows, one per Veprimi: Import is added into the Hyrje
+// line and Export into the Dalje line. The database doesn't count the goods entries apart, so
+// `countMall` is null.
+function totalsFromDbRows(rows) {
   const totals = entryTotals([]);
-  for (const row of data || []) {
+  for (const row of rows) {
     const line = totals[direction(row.veprimi)];
     if (!line) continue;
     line.count += Number(row.regjistrime);
@@ -283,6 +281,48 @@ export async function fetchEntryTotals(filters) {
   }
   for (const v of VEPRIME) totals[v.value].countMall = null;
   return totals;
+}
+
+// The same totals as entryTotals, for every entry matching the filters, added up by the
+// database (rpc_ditor_totals, supabase/migrations/20261026_ditor_totals.sql) instead of
+// downloading the entries. `countMall` is null: fetchTotalsWithTjeter fills it in where the
+// totals lines need it.
+export async function fetchEntryTotals(filters) {
+  const { data, error } = await supabase.rpc("rpc_ditor_totals", totalsParams(filters));
+  if (error) throw error;
+  return totalsFromDbRows(data || []);
+}
+
+// The first and last day of a year, as the date filters take them.
+export const yearRange = year => ({ fromDate: `${year}-01-01`, toDate: `${year}-12-31` });
+
+// The filters kept inside one year: an empty date takes the year's first or last day, and a date
+// outside the year is moved to its edge, so Nga/Në can only narrow the year down.
+export function withinYear(filters, year) {
+  const { fromDate, toDate } = yearRange(year);
+  return {
+    ...filters,
+    fromDate: filters.fromDate > fromDate ? filters.fromDate : fromDate,
+    toDate: filters.toDate && filters.toDate < toDate ? filters.toDate : toDate
+  };
+}
+
+// The totals per year for every entry matching the filters, newest year first, as
+// [{ viti, totals }] with totals in entryTotals' shape (rpc_ditor_year_totals,
+// supabase/migrations/20261202_ditor_year_totals.sql). With no filters, these are every year
+// that has entries.
+export async function fetchYearTotals(filters) {
+  const { data, error } = await supabase.rpc("rpc_ditor_year_totals", totalsParams(filters));
+  if (error) throw error;
+
+  const byYear = new Map();
+  for (const row of data || []) {
+    if (!byYear.has(row.viti)) byYear.set(row.viti, []);
+    byYear.get(row.viti).push(row);
+  }
+  return [...byYear.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([viti, rows]) => ({ viti, totals: totalsFromDbRows(rows) }));
 }
 
 // fetchEntryTotals for the dashboard's totals lines. With one Blerësi/Shitësi they show how many
