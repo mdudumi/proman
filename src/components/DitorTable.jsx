@@ -50,6 +50,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
   // Numbers each request, so a slow answer to an older one can't replace a newer one's rows.
   const lastRequest = useRef(0);
   const [editRow, setEditRow] = useState(null);
+  // The entry being copied: the add form opens with its party, product, Monedha and Veprimi.
+  const [copyRow, setCopyRow] = useState(null);
   const [page, setPage] = useState(1);
   const [totalRows, setTotalRows] = useState(0);
   const [exporting, setExporting] = useState("");
@@ -621,6 +623,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
                 </td>
                 <td className="num">{(isMoneyIn(r) ? plus(r.shuma_leke) : "") + formatMoney(r.shuma_leke)}</td>
                 <td className="actions">
+                  <button onClick={() => setCopyRow(r)} title="Kopjo si regjistrim të ri" aria-label="Kopjo">📋</button>
                   <button onClick={() => setEditRow(r)} disabled={deletingId === r.id} title="Ndrysho" aria-label="Ndrysho">✏️</button>
                   <button
                     onClick={() => remove(r.id)}
@@ -693,6 +696,36 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               )}
             </button>
           </div>
+        </Modal>
+      )}
+
+      {copyRow && (
+        <Modal title="Kopjo regjistrimin" onClose={() => setCopyRow(null)}>
+          <p className="dtDialogText">
+            Nga regjistrimi i {formatDate(copyRow.data)}:{" "}
+            {isTjeterEntry(copyRow)
+              ? `${formatMoney(copyRow.shuma_leke)} lekë.`
+              : `${withKg(copyRow.sasia)} × ${formatMoney(copyRow.sasia ? copyRow.shuma_leke / copyRow.sasia : 0)} lekë = ${formatMoney(copyRow.shuma_leke)} lekë.`}{" "}
+            Plotësoni sasinë dhe shumën e re.
+          </p>
+          {/* Sasia and Shuma start empty, so the copy can't be saved by mistake as a second
+              entry of the same goods; a Tjetër entry's quantity is always 1. */}
+          <DitorForm
+            mode="create"
+            initialData={{
+              kategoria_id: copyRow.kategoria?.id || "",
+              produkti_id: copyRow.produkti?.id || "",
+              monedha_id: copyRow.monedha?.id || "",
+              bleresi_shitesi_id: copyRow.bleresi?.id || "",
+              veprimi: copyRow.veprimi,
+              sasia: isTjeterEntry(copyRow) ? "1" : ""
+            }}
+            onSaved={() => {
+              setCopyRow(null);
+              setChanges(n => n + 1);
+              load();
+            }}
+          />
         </Modal>
       )}
 
