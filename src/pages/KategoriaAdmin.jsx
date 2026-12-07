@@ -2,6 +2,42 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { Skeleton, Spinner } from "../components/Loading";
+import { CATEGORY_IDS } from "../lib/categoryIds";
+
+// The categories the program itself relies on (src/lib/categoryIds.js): they can't be deleted.
+const APP_CATEGORY_IDS = Object.values(CATEGORY_IDS);
+
+// Which column of an entry holds an item of this category.
+const entryColumn = categoryId =>
+  categoryId === CATEGORY_IDS.MONEDHA
+    ? "monedha_id"
+    : categoryId === CATEGORY_IDS.BLERESI_SHITESI
+      ? "bleresi_shitesi_id"
+      : "produkti_id";
+
+// How many entries have one of `ids` in `column`, asked 100 ids at a time to keep requests short.
+async function countEntries(column, ids) {
+  let total = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const { count, error } = await supabase
+      .from("ditor")
+      .select("id", { count: "exact", head: true })
+      .in(column, ids.slice(i, i + 100));
+    if (error) throw error;
+    total += count || 0;
+  }
+  return total;
+}
+
+// The database's refusal in words. 23503: something else still points to the row; 23505: the
+// name is taken.
+function saveError(error) {
+  if (error?.code === "23503") {
+    return "Nuk mund të fshihet, sepse përdoret ende diku tjetër (p.sh. te mbyllja vjetore). Çaktivizojeni në vend që ta fshini.";
+  }
+  if (error?.code === "23505") return "Ky emër ekziston tashmë.";
+  return `Ndryshimi nuk u ruajt: ${error?.message || error}`;
+}
 
 // Placeholder rows for the first load: name bar widths, varied so they don't look like a grid.
 const SKELETON_WIDTHS = [120, 90, 150, 105, 135, 80];
@@ -33,7 +69,7 @@ export default function KategoriaAdmin() {
   async function load(selectedId = selected?.id) {
     const { data, error } = await supabase
       .from("kategoria")
-      .select("id, name, kategoria_list(id, name, kategoria_id)")
+      .select("id, name, kategoria_list(id, name, kategoria_id, is_active)")
       .order("name");
 
     setHasLoaded(true);
@@ -80,7 +116,7 @@ export default function KategoriaAdmin() {
       });
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
@@ -99,7 +135,7 @@ export default function KategoriaAdmin() {
       });
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
@@ -118,7 +154,7 @@ export default function KategoriaAdmin() {
         .eq("id", id);
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
@@ -138,7 +174,7 @@ export default function KategoriaAdmin() {
         .eq("id", id);
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
@@ -148,22 +184,49 @@ export default function KategoriaAdmin() {
     });
   }
 
+  // Deleting is refused while entries use the category or the item, so no entry loses its product,
+  // party or Monedha. An item in use can be deactivated instead (Çaktivizo).
   function deleteCategory(cat) {
     if (!cat || busy) return;
 
-    const confirmed = window.confirm(
-      `A je i sigurt që do fshish kategorinë "${cat.name}"?`
-    );
-    if (!confirmed) return;
+    if (APP_CATEGORY_IDS.includes(cat.id)) {
+      alert(`Kategoria "${cat.name}" përdoret nga vetë programi dhe nuk mund të fshihet.`);
+      return;
+    }
 
     return change(`delete-${cat.id}`, async () => {
+      const items = cat.kategoria_list || [];
+      let used;
+      try {
+        used =
+          (await countEntries("kategoria_id", [cat.id])) ||
+          (await countEntries("produkti_id", items.map(item => item.id)));
+      } catch (err) {
+        alert(`Kontrolli nuk u krye: ${err.message || err}`);
+        return;
+      }
+
+      if (used > 0) {
+        alert(
+          `Kategoria "${cat.name}" përdoret në regjistrime dhe nuk mund të fshihet.\n\n` +
+            "Që të mos dalë te regjistrimet e reja, çaktivizoni elementet e saj."
+        );
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `A jeni të sigurt që doni ta fshini kategorinë "${cat.name}"?` +
+          (items.length ? ` Do të fshihen edhe ${items.length} elementet e saj, që nuk përdoren në asnjë regjistrim.` : "")
+      );
+      if (!confirmed) return;
+
       const { error: itemsError } = await supabase
         .from("kategoria_list")
         .delete()
         .eq("kategoria_id", cat.id);
 
       if (itemsError) {
-        alert(itemsError.message);
+        alert(saveError(itemsError));
         return;
       }
 
@@ -173,7 +236,7 @@ export default function KategoriaAdmin() {
         .eq("id", cat.id);
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
@@ -186,26 +249,66 @@ export default function KategoriaAdmin() {
   }
 
   function deleteItem(item) {
-    if (!item || busy) return;
-
-    const confirmed = window.confirm(
-      `A je i sigurt që do fshish "${item.name}"?`
-    );
-    if (!confirmed) return;
+    if (!item || !selected || busy) return;
 
     return change(`delete-${item.id}`, async () => {
+      let used;
+      try {
+        used = await countEntries(entryColumn(selected.id), [item.id]);
+      } catch (err) {
+        alert(`Kontrolli nuk u krye: ${err.message || err}`);
+        return;
+      }
+
+      if (used > 0) {
+        const times = `${used.toLocaleString("en-US")} ${used === 1 ? "regjistrim" : "regjistrime"}`;
+        if (item.is_active === false) {
+          alert(`"${item.name}" përdoret në ${times} dhe nuk mund të fshihet. Është i çaktivizuar, ndaj nuk del te regjistrimet e reja.`);
+          return;
+        }
+        const deactivate = window.confirm(
+          `"${item.name}" përdoret në ${times} dhe nuk mund të fshihet pa i prishur ato.\n\n` +
+            "Ta çaktivizoj? Nuk do të dalë më te regjistrimet e reja dhe te filtrat, ndërsa regjistrimet e vjetra dhe raportet mbeten si janë."
+        );
+        if (deactivate) await writeActive(item, false);
+        return;
+      }
+
+      if (!window.confirm(`A jeni të sigurt që doni ta fshini "${item.name}"? Nuk përdoret në asnjë regjistrim.`)) return;
+
       const { error } = await supabase
         .from("kategoria_list")
         .delete()
         .eq("id", item.id);
 
       if (error) {
-        alert(error.message);
+        alert(saveError(error));
         return;
       }
 
-      await load(selected?.id);
+      await load(selected.id);
     });
+  }
+
+  // Çaktivizo / Aktivizo. An inactive item stays in its old entries and in the reports, but the
+  // entry form and the filters no longer offer it (they list only active items).
+  async function writeActive(item, active) {
+    const { error } = await supabase
+      .from("kategoria_list")
+      .update({ is_active: active })
+      .eq("id", item.id);
+
+    if (error) {
+      alert(saveError(error));
+      return;
+    }
+
+    await load(selected?.id);
+  }
+
+  function toggleActive(item) {
+    if (!item || busy) return;
+    return change(`active-${item.id}`, () => writeActive(item, item.is_active === false));
   }
 
   // A button that starts a change: disabled while any change is saving, with a spinner on the one that is.
@@ -309,7 +412,7 @@ export default function KategoriaAdmin() {
         <div style={panel}>
           <div style={panelHeader}>
             <h3 style={panelTitle}>
-              {selected ? `Elementi — ${selected.name}` : hasLoaded ? "Items" : <Skeleton width={180} height={16} />}
+              {selected ? `Elementi — ${selected.name}` : hasLoaded ? "Elementet" : <Skeleton width={180} height={16} />}
             </h3>
           </div>
 
@@ -327,7 +430,7 @@ export default function KategoriaAdmin() {
           )}
 
           {hasLoaded && !selected && (
-            <div style={empty}>Select a category to manage items</div>
+            <div style={empty}>Zgjidhni një kategori për të parë elementet e saj</div>
           )}
 
           {!hasLoaded && <div aria-busy="true">{skeletonRows(false)}</div>}
@@ -359,8 +462,19 @@ export default function KategoriaAdmin() {
                 />
               ) : (
                 <div style={rowContent}>
-                  <span>{i.name}</span>
-                  {changeButton(`delete-${i.id}`, dangerBtn, "Fshi", () => deleteItem(i))}
+                  <span style={i.is_active === false ? inactiveName : undefined}>
+                    {i.name}
+                    {i.is_active === false && <span style={inactiveTag}> (joaktiv)</span>}
+                  </span>
+                  <div style={rowActions}>
+                    {changeButton(
+                      `active-${i.id}`,
+                      smallBtn,
+                      i.is_active === false ? "Aktivizo" : "Çaktivizo",
+                      () => toggleActive(i)
+                    )}
+                    {changeButton(`delete-${i.id}`, dangerBtn, "Fshi", () => deleteItem(i))}
+                  </div>
                 </div>
               )}
             </div>
@@ -495,6 +609,33 @@ const dangerBtn = {
   cursor: "pointer",
   fontWeight: 600,
   fontSize: 12,
+};
+
+const smallBtn = {
+  padding: "6px 10px",
+  borderRadius: 8,
+  border: "1px solid var(--border)",
+  background: "transparent",
+  color: "var(--text)",
+  cursor: "pointer",
+  fontWeight: 600,
+  fontSize: 12,
+};
+
+const rowActions = {
+  display: "flex",
+  gap: 6,
+  flexShrink: 0,
+};
+
+/* An item that's been deactivated: still listed, so it can be activated again */
+const inactiveName = {
+  opacity: 0.55,
+};
+
+const inactiveTag = {
+  fontSize: 12,
+  color: "var(--muted)",
 };
 
 /* While a change is saving */
