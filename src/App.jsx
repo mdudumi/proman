@@ -3,6 +3,7 @@ import AppLayout from "./layout/AppLayout.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import KategoriaAdmin from "./pages/KategoriaAdmin.jsx";
 import Login from "./pages/Login.jsx";
+import Paneli from "./pages/Paneli.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Produktet from "./pages/Produktet.jsx";
 import Vitet from "./pages/Vitet.jsx";
@@ -22,7 +23,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<Navigate to="/regjistrimet" replace />} />
+        <Route path="/" element={<Paneli />} />
         <Route path="/regjistrimet" element={<Dashboard />} />
         <Route path="/vitet" element={<Vitet />} />
         <Route path="/produktet" element={<Produktet />} />

@@ -1,7 +1,10 @@
 // Every page of the app, in the groups the sidebar shows them in. The navbar takes the open
 // page's title from here too, so a new page is added in this one place (and its route in App.jsx).
-// `icon` names an icon in icons.jsx.
+// `icon` names an icon in icons.jsx; `end` makes "/" active only on the Paneli itself.
 export const NAV_GROUPS = [
+  {
+    items: [{ to: "/", label: "Paneli", icon: "paneli", end: true }]
+  },
   {
     label: "Regjistrimet",
     items: [
