@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import { CATEGORY_IDS } from "../lib/categoryIds";
 import { DAILY_PAGE_SIZE, fetchAllDaily, fetchDailyPage, fetchDailyTotals, fetchLedger, fetchStock } from "../lib/analizat";
 import useFetched from "../lib/useFetched";
+import useEntriesVersion from "../layout/useEntriesVersion";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import SearchSelect from "./SearchSelect";
@@ -32,8 +33,8 @@ const TJETER_NOTES = {
 const NO_DAILY_TOTALS = { hyrjeSasi: 0, hyrjeVlere: 0, daljeSasi: 0, daljeVlere: 0, hyrjeVlereMall: 0, daljeVlereMall: 0 };
 const count = n => n.toLocaleString("en-US");
 
-// Each tab's columns on screen: the header, and how its values sit (Loading.jsx), which shapes
-// the placeholder rows shown before the first answer. A real row is 31px high.
+// Each report's columns on screen: the header, and how its values sit (Loading.jsx), which shapes
+// the placeholder rows shown before the first answer.
 // Quantities read sasia, then cost per unit, then lekë, the way the lekë are worked out.
 const COLUMNS = {
   daily: [["Data", "date"], ["Kategoria", "text"], ["Produkti", "text"], ["Sasi hyrje", "num"], ["Kosto/njësi hyrje", "num"], ["Shuma hyrje", "num"], ["Sasi dalje", "num"], ["Kosto/njësi dalje", "num"], ["Shuma dalje", "num"]],
@@ -45,8 +46,11 @@ const SKELETON_ROWS = 8;
 // A real row's height, with its numbers at --num-font-size, so the placeholders don't jump.
 const ROW_HEIGHT = 35;
 
-export default function OperationalReports() {
-  const [view, setView] = useState("daily");
+/**
+ * One of the reports worked out from the entries, each a page of its own: `view` is "daily"
+ * (Faturat ditore), "stock" (Gjendja / Mbyllja) or "ledger" (Llogaritë).
+ */
+export default function OperationalReports({ view }) {
   const [buyers, setBuyers] = useState([]);
   const [buyersLoading, setBuyersLoading] = useState(true);
   const [buyer, setBuyer] = useState("");
@@ -56,21 +60,25 @@ export default function OperationalReports() {
   const [exporting, setExporting] = useState(false);
   const [savingClosing, setSavingClosing] = useState(false);
 
+  // The buyers/sellers, for Llogaritë's filter.
   useEffect(() => {
+    if (view !== "ledger") return;
     supabase.from("kategoria_list").select("id,name").eq("kategoria_id", CATEGORY_IDS.BLERESI_SHITESI).eq("is_active", true).order("name")
       .then(({ data, error }) => {
         if (error) console.error(error);
         setBuyers(data || []);
       })
       .finally(() => setBuyersLoading(false));
-  }, []);
+  }, [view]);
 
-  // Each tab's rows come added up by the database. The buyer/seller filters only Llogaritë.
+  // The rows come added up by the database. Only this report's requests run (`skip` the others),
+  // and an entry added from the navbar asks again. The buyer/seller filters only Llogaritë.
   const period = { from, to };
-  const dailyPage = useFetched(fetchDailyPage, { ...period, page });
-  const dailyTotals = useFetched(fetchDailyTotals, period);
-  const stockRows = useFetched(fetchStock, period);
-  const ledgerRows = useFetched(fetchLedger, { ...period, bleresi_id: buyer });
+  const reloadKey = useEntriesVersion();
+  const dailyPage = useFetched(fetchDailyPage, { ...period, page }, { reloadKey, skip: view !== "daily" });
+  const dailyTotals = useFetched(fetchDailyTotals, period, { reloadKey, skip: view !== "daily" });
+  const stockRows = useFetched(fetchStock, period, { reloadKey, skip: view !== "stock" });
+  const ledgerRows = useFetched(fetchLedger, { ...period, bleresi_id: buyer }, { reloadKey, skip: view !== "ledger" });
 
   const daily = dailyPage.data?.rows ?? [];
   const dailyCount = dailyPage.data?.count ?? 0;
@@ -80,7 +88,7 @@ export default function OperationalReports() {
   const stock = useMemo(() => stockRows.data ?? [], [stockRows.data]);
   const ledger = useMemo(() => ledgerRows.data ?? [], [ledgerRows.data]);
 
-  // The open tab's requests. Until each has answered once there's nothing to show; after that,
+  // This report's requests. Until each has answered once there's nothing to show; after that,
   // what's on screen stays, dimmed, while newer answers load.
   const sources = view === "daily" ? [dailyPage, dailyTotals] : view === "stock" ? [stockRows] : [ledgerRows];
   const loadError = sources.find(source => source.error && !source.stale)?.error;
@@ -228,13 +236,9 @@ export default function OperationalReports() {
     alert(`U ruajt gjendja e ${to} si hapje për vitin ${openingYear}.`);
   }
 
-  return <section className="op-card">
-    <div className="op-header"><div><h2>{title}</h2><p>Data në rend rritës. Sasia, shuma dhe kostoja për njësi llogariten nga faturat e regjistruara.{TJETER_NOTES[view] && ` ${TJETER_NOTES[view]}`}</p></div><div className="op-actions"><button className="op-print" onClick={downloadPDF} disabled={exporting || loading || refreshing || Boolean(loadError)}>{exporting ? <><Spinner />Duke përgatitur…</> : "Shkarko PDF"}</button>{view === "stock" && <button className="op-save" onClick={saveAnnualClosing} disabled={savingClosing || loading || refreshing}>{savingClosing ? <><Spinner />Duke ruajtur…</> : "Ruaj mbylljen vjetore"}</button>}</div></div>
-    <div className="op-tabs">
-      <button className={view === "daily" ? "active" : ""} onClick={() => setView("daily")}>Faturat ditore</button>
-      <button className={view === "stock" ? "active" : ""} onClick={() => setView("stock")}>Gjendja / Mbyllja</button>
-      <button className={view === "ledger" ? "active" : ""} onClick={() => setView("ledger")}>Llogaritë</button>
-    </div>
+  // The navbar shows the page's name; `title` names the PDF.
+  return <div className="op-page"><section className="op-card">
+    <div className="op-header"><div><p>Data në rend rritës. Sasia, shuma dhe kostoja për njësi llogariten nga faturat e regjistruara.{TJETER_NOTES[view] && ` ${TJETER_NOTES[view]}`}</p></div><div className="op-actions"><button className="op-print" onClick={downloadPDF} disabled={exporting || loading || refreshing || Boolean(loadError)}>{exporting ? <><Spinner />Duke përgatitur…</> : "Shkarko PDF"}</button>{view === "stock" && <button className="op-save" onClick={saveAnnualClosing} disabled={savingClosing || loading || refreshing}>{savingClosing ? <><Spinner />Duke ruajtur…</> : "Ruaj mbylljen vjetore"}</button>}</div></div>
     <div className="op-filters"><label>Nga<DatePicker value={from} onChange={setPeriod(setFrom)} clearable /></label><label>Në<DatePicker value={to} onChange={setPeriod(setTo)} clearable /></label>{view === "ledger" && <label>Blerësi / Shitësi<SearchSelect value={buyer} onChange={setBuyer} options={buyers} placeholder="Të gjithë" loading={buyersLoading} /></label>}</div>
     {loadError ? <p className="op-error">Të dhënat nuk u ngarkuan: {loadError}<button onClick={retry}>Provo përsëri</button></p> : <>
       {/* Before the first answer, placeholders stand in for the numbers and the rows. */}
@@ -249,5 +253,5 @@ export default function OperationalReports() {
       {!loading && view === "ledger" && <><tbody>{ledger.map(row => <tr key={row.bleresiId}><td>{row.bleresi}</td><td>{money(row.hyrje)}</td><td>{money(row.dalje)}</td><td className={row.detyrim < 0 ? "negative" : ""}>{money(row.detyrim)}</td></tr>)}</tbody><tfoot><tr><td>Totali</td><td>{money(ledgerSummary.hyrje)}</td><td>{money(ledgerSummary.dalje)}</td><td>{money(ledgerSummary.detyrim)}</td></tr></tfoot></>}
       </table>
     </div></>}
-  </section>;
+  </section></div>;
 }

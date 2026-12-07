@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import useEntriesVersion from "../layout/useEntriesVersion";
 import { fetchBalanceTotals } from "../lib/bilanci";
 import { VEPRIMI_OPTIONS } from "../lib/ditorEntries";
 import { CATEGORY_IDS, NOT_ENTRY_CATEGORY_IDS } from "../lib/categoryIds";
@@ -11,7 +11,6 @@ import autoTable from "jspdf-autotable";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import "./DitorReport.css";
-import OperationalReports from "./OperationalReports";
 import SearchSelect from "./SearchSelect";
 import DatePicker from "./DatePicker";
 import PeriodShortcuts from "./PeriodShortcuts";
@@ -86,8 +85,10 @@ const NO_TOTALS = {
   shuma_mbetur: 0
 };
 
+// The Bilanci page. Faturat ditore, Gjendja and Llogaritë are pages of their own (OperationalReports).
 export default function DitorReport() {
-  const navigate = useNavigate();
+  // An entry added from the navbar reloads the report.
+  const entriesVersion = useEntriesVersion();
 
   const [rows, setRows] = useState([]);
   // GRAND TOTAL and the summary cards, for every matching entry (only the first 1,000 rows arrive).
@@ -115,9 +116,6 @@ export default function DitorReport() {
 
   const [selectedColumns, setSelectedColumns] = useState(DEFAULT_COLUMNS);
   const [showColumnPicker, setShowColumnPicker] = useState(false);
-  const [reportSection, setReportSection] = useState("balance");
-  // Analizat loads the first time its tab is opened, then stays loaded.
-  const [analysisOpened, setAnalysisOpened] = useState(false);
 
   const [kategori, setKategori] = useState([]);
   const [produkte, setProdukte] = useState([]);
@@ -139,7 +137,8 @@ export default function DitorReport() {
     filters.produkti_id,
     filters.monedha_id,
     filters.bleresi_id,
-    filters.veprimi
+    filters.veprimi,
+    entriesVersion
   ]);
 
   async function loadLookups() {
@@ -800,33 +799,22 @@ export default function DitorReport() {
   return (
     <div className="dr-page">
       <div className="dr-shell">
-        <div className="dr-hero ultra">
-          <div>
-            <div className="dr-overline">Finance / Accounting / Inventory</div>
-            <h1>{reportSection === "balance" ? "Raporti i Bilancit" : "Analizat e faturave dhe gjendjes"}</h1>
-            <p>
-              {reportSection === "balance"
-                ? "Gjendja e hapjes, hyrjet, daljet dhe gjendja përfundimtare për periudhën e zgjedhur."
-                : "Faturat ditore, gjendja sipas artikullit dhe llogaritë me blerësit/shitësit."}
-            </p>
+        <div className="dr-card">
+          <div className="dr-card-head">
+            <div className="dr-section-title">Filtra</div>
+            <div className="dr-inline-actions">
+              <button
+                className="dr-btn dr-btn-secondary"
+                onClick={() => setShowColumnPicker(v => !v)}
+                aria-expanded={showColumnPicker}
+              >
+                Zgjidh Kolonat
+              </button>
+              <button className="dr-btn dr-btn-secondary" onClick={resetFilters}>
+                Rifresko
+              </button>
+            </div>
           </div>
-
-          <div className="dr-hero-actions">
-            <button className={`dr-btn dr-btn-light ${reportSection === "balance" ? "dr-tab-active" : ""}`} onClick={() => setReportSection("balance")}>
-              Bilanci
-            </button>
-            <button className={`dr-btn dr-btn-light ${reportSection === "analysis" ? "dr-tab-active" : ""}`} onClick={() => { setReportSection("analysis"); setAnalysisOpened(true); }}>
-              Analizat
-            </button>
-            {reportSection === "balance" && <>
-              <button className="dr-btn dr-btn-light" onClick={() => setShowColumnPicker(v => !v)}>Zgjidh Kolonat</button>
-              <button className="dr-btn dr-btn-light" onClick={resetFilters}>Rifresko</button>
-            </>}
-          </div>
-        </div>
-
-        <div className={`dr-card ${reportSection !== "balance" ? "dr-hidden" : ""}`}>
-          <div className="dr-section-title">Filtra</div>
           <PeriodShortcuts
             fromDate={filters.fromDate}
             toDate={filters.toDate}
@@ -928,11 +916,7 @@ export default function DitorReport() {
           </div>
         </div>
 
-        <div className={reportSection !== "analysis" ? "dr-hidden" : ""}>
-          {analysisOpened && <OperationalReports />}
-        </div>
-
-        {reportSection === "balance" && showColumnPicker && (
+        {showColumnPicker && (
           <div className="dr-card">
             <div className="dr-column-header">
               <div className="dr-section-title">Konfigurimi i kolonave</div>
@@ -961,7 +945,7 @@ export default function DitorReport() {
           </div>
         )}
 
-        <div className={`dr-summary-grid ultra ${reportSection !== "balance" ? "dr-hidden" : ""} ${refreshing ? "is-refreshing" : ""}`}>
+        <div className={`dr-summary-grid ultra ${refreshing ? "is-refreshing" : ""}`}>
           <div className="dr-summary-card">
             <div className="dr-summary-label">Sasia (kg) – Në Hapje</div>
             <div className="dr-summary-value">{cardValue(topSummary.openingQty)}</div>
@@ -1002,7 +986,7 @@ export default function DitorReport() {
           </div>
         </div>
 
-        <div className={`dr-card ${reportSection !== "balance" ? "dr-hidden" : ""}`}>
+        <div className="dr-card">
           <div className="dr-toolbar">
             <div className="dr-toolbar-left">
               <div className="dr-section-title">Rezultatet</div>
@@ -1028,12 +1012,6 @@ export default function DitorReport() {
                 onClick={() => runExport("excel")}
               >
                 {exporting === "excel" ? <><Spinner />Duke përgatitur…</> : "Export Excel"}
-              </button>
-              <button
-                className="dr-btn dr-btn-dark"
-                onClick={() => navigate("/dashboard")}
-              >
-                Kthehu tek Hyrja
               </button>
             </div>
           </div>

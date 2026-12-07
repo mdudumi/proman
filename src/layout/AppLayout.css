@@ -1,106 +1,362 @@
-/* The top bar: PROMAN, the page links, then "Shto të dhënë" (dashboard only) and Logout.
-   Class names start with app- because Dashboard.css still has older .topbar/.nav/.navBtn rules. */
+/* The frame around every page: the sidebar with the pages on the left, and on the right the
+   navbar (menu button, the page's title, "Shto të dhënë", Dil) above the page.
+   Class names start with app- because the pages' own CSS uses short names like .main and .card. */
 .app-shell {
+  --sidebar-width: 240px;
+  display: flex;
   min-height: 100vh;
   background: var(--bg);
 }
 
-.app-bar {
+/* SIDEBAR */
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: #0d1426;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width 180ms ease, flex-basis 180ms ease;
+}
+
+.app-brand {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-brand:focus-visible {
+  outline: 2px solid #6ea8ff;
+  outline-offset: -2px;
+}
+
+.app-logo {
+  flex: 0 0 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.app-sidenav {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+}
+
+.app-navgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-navgroup-label {
+  margin: 16px 12px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-navlink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-navlink svg {
+  flex: 0 0 auto;
+}
+
+.app-navlink:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.app-navlink:focus-visible {
+  outline: 2px solid #6ea8ff;
+  outline-offset: -2px;
+}
+
+.app-navlink.active {
+  background: rgba(79, 124, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(79, 124, 255, 0.55);
+  color: #fff;
+}
+
+/* who is logged in, at the bottom */
+.app-sidebar-user {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* NAVBAR AND PAGE */
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-navbar {
   position: sticky;
   top: 0;
   z-index: 50;
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 0 18px;
   border-bottom: 1px solid var(--border);
   background: rgba(11, 18, 32, 0.88);
   backdrop-filter: blur(12px);
 }
 
-.app-brand {
-  margin-right: auto;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  font-size: 18px;
-  cursor: pointer;
-  user-select: none;
+.app-title {
+  min-width: 0;
+  margin: 0 auto 0 0;
+  overflow: hidden;
   color: var(--text);
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.app-nav,
 .app-actions {
+  flex: 0 0 auto;
   display: flex;
-  gap: 10px;
   align-items: center;
+  gap: 10px;
 }
 
-.app-link,
+.app-iconbtn,
 .app-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
+  gap: 8px;
+  height: 40px;
   border: 1px solid var(--border);
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
-  cursor: pointer;
-  font-size: 13.33px;
+  font: inherit;
+  font-size: 14px;
   font-weight: 750;
-  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.app-link.active {
-  background: rgba(79, 124, 255, 0.22);
-  border-color: rgba(79, 124, 255, 0.55);
+.app-iconbtn {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+}
+
+.app-btn {
+  padding: 0 14px;
+}
+
+.app-iconbtn:hover,
+.app-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.app-iconbtn:focus-visible,
+.app-btn:focus-visible {
+  outline: 2px solid #6ea8ff;
+  outline-offset: 2px;
 }
 
 .app-btn--primary {
-  border-color: rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
   font-weight: 900;
 }
 
-/* "Shto të dhënë" before the dashboard is ready, and Logout while signing out */
+.app-btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+/* Dil while signing out */
 .app-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
+.app-btn .spinner {
+  margin: 0;
+}
+
 .app-content {
-  padding: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: calc(100vh - 64px);
 }
 
-/* Phones: PROMAN and the two buttons on top, the page links below as equal tabs.
-   The bar scrolls away with the page, so the tables get the whole screen. */
-@media (max-width: 640px) {
-  .app-bar {
-    position: static;
+/* DESKTOP RAIL: the sidebar folded to its icons; each link's title gives its name on hover */
+@media (min-width: 981px) {
+  .app-shell.is-rail {
+    --sidebar-width: 64px;
+  }
+
+  .is-rail .app-sidenav {
+    padding: 12px 8px;
+  }
+
+  .is-rail .app-navlink {
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* hidden from sight, still read out by screen readers */
+  .is-rail .app-brand-text,
+  .is-rail .app-navlabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* a group's name becomes a line between the groups */
+  .is-rail .app-navgroup-label {
+    height: 1px;
+    margin: 12px 8px;
+    overflow: hidden;
+    background: var(--border);
+    color: transparent;
+    font-size: 0;
+  }
+
+  .is-rail .app-sidebar-user {
+    display: none;
+  }
+}
+
+/* PHONES AND TABLETS: the sidebar is a drawer over the page, opened by the menu button */
+@media (max-width: 980px) {
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 264px;
     height: auto;
-    flex-wrap: wrap;
-    padding: 10px 12px;
+    /* hidden, its links out of the Tab order, until it opens */
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 200ms ease, visibility 0s linear 200ms;
   }
 
-  .app-nav {
-    order: 1;
-    width: 100%;
-    gap: 6px;
+  .app-shell.is-drawer-open .app-sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: var(--shadow);
+    transition: transform 200ms ease;
   }
 
-  .app-link {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 40px;
-    padding: 0 6px;
+  .app-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.5);
   }
 
-  .app-btn {
-    height: 40px;
+  .app-navbar {
+    padding: 0 12px;
+  }
+}
+
+/* Phones: the navbar scrolls away with the page, so the tables get the whole screen */
+@media (max-width: 640px) {
+  .app-navbar {
+    position: static;
+    gap: 8px;
+  }
+
+  .app-title {
+    font-size: 16px;
+  }
+
+  .app-content {
+    min-height: 0;
+  }
+}
+
+/* Small phones: "Shto të dhënë" keeps only its +, the button keeps its name for screen readers */
+@media (max-width: 480px) {
+  .app-btn--primary {
+    width: 40px;
+    padding: 0;
+  }
+
+  .app-btn--primary .app-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none !important;
+  }
+}
+
+/* Printed from the browser: only the page */
+@media print {
+  .app-shell {
+    display: block;
+    background: none;
+  }
+
+  .app-sidebar,
+  .app-backdrop,
+  .app-navbar {
+    display: none !important;
   }
 
   .app-content {

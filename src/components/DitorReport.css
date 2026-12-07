@@ -127,6 +127,20 @@
   color: var(--dr-text);
 }
 
+/* A card's title with its buttons on the right (Filtra: Zgjidh Kolonat, Rifresko) */
+.dr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dr-card-head .dr-section-title {
+  margin-bottom: 0;
+}
+
 /* BUTTONS */
 .dr-btn {
   appearance: none;

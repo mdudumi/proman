@@ -25,63 +25,6 @@ body{
   color:var(--text);
 }
 
-/* shell */
-.shell{
-  min-height:100vh;
-  display:grid;
-  grid-template-rows:64px 1fr;
-}
-
-/* topbar */
-.topbar{
-  position:sticky;
-  top:0;
-  z-index:50;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 18px;
-  border-bottom:1px solid var(--border);
-  background:rgba(11,18,32,.75);
-  backdrop-filter:blur(10px);
-}
-
-.brand{
-  font-weight:900;
-  letter-spacing:.08em;
-  cursor:pointer;
-  user-select:none;
-}
-
-.nav{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
-}
-
-.navBtn{
-  height:38px;
-  padding:0 12px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--text);
-  font-weight:750;
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  cursor:pointer;
-}
-
-.navBtn:hover{
-  background:rgba(255,255,255,.10);
-}
-
-.navBtn.active{
-  background:rgba(255,255,255,.12);
-}
-
 .navBtn.primary{
   background:rgba(255,255,255,.12);
   border-color:rgba(255,255,255,.28);
@@ -155,25 +98,6 @@ body{
   display:flex;
   flex-direction:column;
   min-width:0;
-}
-
-.rightTitle{
-  font-size:14px;
-  font-weight:900;
-  margin:2px 0 10px 2px;
-}
-
-/* the page title, with a button to another page on the right */
-.pageHead{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin:2px 0 10px 2px;
-}
-
-.pageHead .rightTitle{
-  margin:0;
 }
 
 .rightBody{

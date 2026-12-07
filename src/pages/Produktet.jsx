@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { CATEGORY_IDS } from "../lib/categoryIds";
 import { fetchFilterOptions, withFilter } from "../lib/ditorEntries";
 import { PRODUCT_COLUMNS, fetchProducts, productTotals, sortProducts } from "../lib/produktet";
 import { exportProductsExcel, exportProductsPdf } from "../lib/produktetExport";
 import { formatMoney, plus, withKg, withLeke } from "../lib/format";
 import useFetched from "../lib/useFetched";
+import useEntriesVersion from "../layout/useEntriesVersion";
 import DatePicker from "../components/DatePicker";
 import PeriodShortcuts from "../components/PeriodShortcuts";
 import SearchSelect from "../components/SearchSelect";
@@ -107,8 +107,10 @@ export default function Produktet() {
     : options.produkte;
 
   // The rows come added up by the database. Until the first answer there's nothing to show; after
-  // that, what's on screen stays, dimmed, while a newer answer loads.
-  const products = useFetched(fetchProducts, filters);
+  // that, what's on screen stays, dimmed, while a newer answer loads. An entry added from the
+  // navbar asks again.
+  const entriesVersion = useEntriesVersion();
+  const products = useFetched(fetchProducts, filters, { reloadKey: entriesVersion });
   const loadError = products.error && !products.stale ? products.error : "";
   const loading = !loadError && (!products.loaded || Boolean(products.error));
   const refreshing = !loading && !loadError && products.stale;
@@ -177,11 +179,6 @@ export default function Produktet() {
   return (
     <div className="main main--single">
       <div className="right right--full">
-        <div className="pageHead">
-          <div className="rightTitle">Produktet</div>
-          <Link to="/dashboard" className="app-btn">← Forma Hyrëse</Link>
-        </div>
-
         <div className="rightBody">
           <div className="dtWrap">
             <div className="dtFilters">

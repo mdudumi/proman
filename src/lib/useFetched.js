@@ -8,14 +8,17 @@ import { useEffect, useState } from "react";
  * so it's the same function on every render.
  * Returns { data, error, loaded, stale, retry }: `data` or `error` is the last answer, `loaded`
  * says whether there has been one at all.
+ * Options: a new `reloadKey` asks again with the same params (the page's entriesVersion, after an
+ * entry is added); `skip` asks nothing, for data the page doesn't show.
  */
-export default function useFetched(fetcher, params) {
+export default function useFetched(fetcher, params, { reloadKey = 0, skip = false } = {}) {
   const [retries, setRetries] = useState(0);
   // { key, data } or { key, error }: `key` says which request the answer is for.
   const [answer, setAnswer] = useState(null);
-  const key = JSON.stringify([params, retries]);
+  const key = JSON.stringify([params, retries, reloadKey]);
 
   useEffect(() => {
+    if (skip) return;
     let current = true;
     fetcher(JSON.parse(key)[0]).then(
       data => current && setAnswer({ key, data }),
@@ -24,7 +27,7 @@ export default function useFetched(fetcher, params) {
     return () => {
       current = false;
     };
-  }, [fetcher, key]);
+  }, [fetcher, key, skip]);
 
   return {
     data: answer?.data,

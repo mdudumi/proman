@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { fetchYearTotals, VEPRIME } from "../lib/ditorEntries";
 import useFetched from "../lib/useFetched";
+import useEntriesVersion from "../layout/useEntriesVersion";
 import DitorTable from "../components/DitorTable";
 import YearComparison from "../components/YearComparison";
 import { Skeleton } from "../components/Loading";
@@ -28,7 +29,9 @@ const entries = n => `${n.toLocaleString("en-US")} ${n === 1 ? "regjistrim" : "r
  */
 export default function Vitet() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const years = useFetched(fetchYearTotals, NO_FILTERS);
+  // An entry added from the navbar can bring a new year, and changes the counts and totals.
+  const entriesVersion = useEntriesVersion();
+  const years = useFetched(fetchYearTotals, NO_FILTERS, { reloadKey: entriesVersion });
   // The entries table's filters, for the comparison to follow.
   const [tableFilters, setTableFilters] = useState(NO_FILTERS);
 
@@ -64,10 +67,6 @@ export default function Vitet() {
   return (
     <div className="main main--single">
       <div className="right right--full">
-        <div className="pageHead">
-          <div className="rightTitle">Të dhënat sipas viteve</div>
-        </div>
-
         <div className="rightBody">
           <div className="vtBar" role="group" aria-label="Viti">
             <span className="vtBarLabel">Viti</span>
@@ -94,12 +93,15 @@ export default function Vitet() {
             )}
           </div>
 
-          {selected === ALL_YEARS && <YearComparison filters={tableFilters} onPickYear={pick} />}
+          {selected === ALL_YEARS && (
+            <YearComparison filters={tableFilters} onPickYear={pick} reloadKey={entriesVersion} />
+          )}
 
           {selected && (
             <DitorTable
               year={selected === ALL_YEARS ? undefined : selected}
               onFiltersChange={setTableFilters}
+              refreshKey={entriesVersion}
             />
           )}
         </div>

@@ -3,3 +3,6 @@
 .op-print:disabled{opacity:.6;cursor:not-allowed}
 .op-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:#475569}.op-pager>div{display:flex;align-items:center;gap:6px}.op-pager button{min-width:34px;height:32px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-weight:800;cursor:pointer}.op-pager button:disabled{opacity:.45;cursor:not-allowed}.op-pager>div>span{font-weight:700;color:#0f172a;padding:0 4px}
 .op-error{color:#b91c1c;font-weight:700}.op-error button{margin-left:12px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 12px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer}
+/* Each report is a page of its own, with the same margins as the other pages */
+.op-page{padding:14px 18px 18px}.op-page .op-card{margin-top:0}
+@media (max-width:640px){.op-page{padding:10px}}
