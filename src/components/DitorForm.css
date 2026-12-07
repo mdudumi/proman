@@ -90,6 +90,11 @@
   transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
 
+/* Sasia, Shuma and the unit price: as large as the numbers in the tables */
+.form-grid input.amount-input{
+  font-size: var(--num-font-size);
+}
+
 /* Filled in by the form, not typed: unit price, and Sasia for Tjetër */
 .form-grid input.input-readonly{
   opacity: .65;

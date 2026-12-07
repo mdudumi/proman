@@ -7,6 +7,10 @@
   --accent: #4f7cff;
   --accent-hover: #3b64e6;
   --danger: #ff6b6b;
+
+  /* The numbers of the calculations, in every page: amounts in the tables, their totals,
+     and the amounts typed into the entry form. One size, so they read alike everywhere. */
+  --num-font-size: 16px;
 }
 
 * {

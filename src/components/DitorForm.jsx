@@ -272,7 +272,7 @@ const DitorForm = forwardRef(function DitorForm(
                 type="text"
                 value={cmimi_njesi}
                 readOnly
-                className="input-readonly"
+                className="amount-input input-readonly"
               />
             </div>
           )}

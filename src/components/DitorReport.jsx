@@ -26,9 +26,9 @@ const nextPaint = () =>
     setTimeout(resolve, 100);
   });
 
-// Placeholder rows for the first load. A real row is 28px high.
+// Placeholder rows for the first load. A real row is 32px high, with its numbers at --num-font-size.
 const SKELETON_ROWS = 8;
-const ROW_HEIGHT = 28;
+const ROW_HEIGHT = 32;
 
 const VEPRIM_OPTIONS = VEPRIMI_OPTIONS.map(veprimi => ({ id: veprimi, name: veprimi }));
 
