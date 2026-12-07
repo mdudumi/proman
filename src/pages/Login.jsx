@@ -24,7 +24,12 @@ export default function Login() {
     });
 
     if (error) {
-      setError(error.message);
+      // Supabase answers in English; wrong credentials are the usual case.
+      setError(
+        error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)
+          ? "Email-i ose fjalëkalimi është i gabuar."
+          : `Hyrja nuk u krye: ${error.message}`
+      );
       setLoading(false);
       return;
     }
@@ -40,7 +45,7 @@ export default function Login() {
           <div style={styles.logo}>P</div>
           <div>
             <div style={styles.title}>PROMAN</div>
-            <div style={styles.subtitle}>Production Management System</div>
+            <div style={styles.subtitle}>Sistemi i menaxhimit të prodhimit</div>
           </div>
         </div>
 
@@ -59,7 +64,7 @@ export default function Login() {
 
         {/* Password */}
         <div style={styles.field}>
-          <label>Password</label>
+          <label>Fjalëkalimi</label>
 
           <div style={styles.passwordWrapper}>
             <input
@@ -75,9 +80,9 @@ export default function Login() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               style={styles.toggle}
-              aria-label="Toggle password visibility"
+              aria-label={showPassword ? "Fshih fjalëkalimin" : "Shfaq fjalëkalimin"}
             >
-              {showPassword ? "HIDE" : "SHOW"}
+              {showPassword ? "FSHIH" : "SHFAQ"}
             </button>
           </div>
         </div>
@@ -87,11 +92,11 @@ export default function Login() {
 
         {/* Submit */}
         <button type="submit" disabled={loading} style={styles.button}>
-          {loading ? <><Spinner />Signing in…</> : "Sign in"}
+          {loading ? <><Spinner />Duke hyrë…</> : "Hyr"}
         </button>
 
         {/* Footer */}
-        <div style={styles.footer}>Authorized users only</div>
+        <div style={styles.footer}>Vetëm për përdoruesit e autorizuar</div>
       </form>
     </div>
   );

@@ -449,11 +449,11 @@ export default function DitorReport() {
 
   function getFilterSummaryText() {
     return [
-      `Kategoria: ${kategori.find(x => String(x.id) === String(filters.kategoria_id))?.name || "All"}`,
-      `Produkti: ${produkte.find(x => String(x.id) === String(filters.produkti_id))?.name || "All"}`,
-      `Monedha: ${monedhat.find(x => String(x.id) === String(filters.monedha_id))?.name || "All"}`,
-      `Blerësi/Shitësi: ${bleresit.find(x => String(x.id) === String(filters.bleresi_id))?.name || "All"}`,
-      `Veprimi: ${VEPRIM_OPTIONS.find(x => x.id === filters.veprimi)?.name || "All"}`,
+      `Kategoria: ${kategori.find(x => String(x.id) === String(filters.kategoria_id))?.name || "Të gjitha"}`,
+      `Produkti: ${produkte.find(x => String(x.id) === String(filters.produkti_id))?.name || "Të gjitha"}`,
+      `Monedha: ${monedhat.find(x => String(x.id) === String(filters.monedha_id))?.name || "Të gjitha"}`,
+      `Blerësi/Shitësi: ${bleresit.find(x => String(x.id) === String(filters.bleresi_id))?.name || "Të gjitha"}`,
+      `Veprimi: ${VEPRIM_OPTIONS.find(x => x.id === filters.veprimi)?.name || "Të gjitha"}`,
       `Grupimi: ${GROUP_BY_OPTIONS.find(x => x.key === filters.groupBy)?.label || "Pa grupim"}`
     ].join(" | ");
   }
@@ -540,7 +540,7 @@ export default function DitorReport() {
       visibleColumns.map((col, idx) =>
         idx === 0
           ? {
-              content: "GRAND TOTAL",
+              content: "TOTALI",
               styles: {
                 fontStyle: "bold",
                 fillColor: [219, 233, 246],
@@ -734,7 +734,7 @@ export default function DitorReport() {
 
     const grandTotalRow = worksheet.addRow(
       visibleColumns.map((col, idx) =>
-        idx === 0 ? "GRAND TOTAL" : Number(totals[col.key] ?? 0)
+        idx === 0 ? "TOTALI" : Number(totals[col.key] ?? 0)
       )
     );
 
@@ -852,7 +852,7 @@ export default function DitorReport() {
                 value={filters.kategoria_id}
                 onChange={setKategoria}
                 options={kategori}
-                placeholder="All"
+                placeholder="Të gjitha"
                 loading={lookupsLoading}
               />
             </div>
@@ -864,7 +864,7 @@ export default function DitorReport() {
                 disabled={!filteredProdukte.length}
                 onChange={setProdukti}
                 options={filteredProdukte}
-                placeholder="All"
+                placeholder="Të gjitha"
                 loading={lookupsLoading}
               />
             </div>
@@ -875,7 +875,7 @@ export default function DitorReport() {
                 value={filters.monedha_id}
                 onChange={value => setFilters(prev => ({ ...prev, monedha_id: value }))}
                 options={monedhat}
-                placeholder="All"
+                placeholder="Të gjitha"
                 loading={lookupsLoading}
               />
             </div>
@@ -886,7 +886,7 @@ export default function DitorReport() {
                 value={filters.bleresi_id}
                 onChange={value => setFilters(prev => ({ ...prev, bleresi_id: value }))}
                 options={bleresit}
-                placeholder="All"
+                placeholder="Të gjitha"
                 loading={lookupsLoading}
               />
             </div>
@@ -897,7 +897,7 @@ export default function DitorReport() {
                 value={filters.veprimi}
                 onChange={value => setFilters(prev => ({ ...prev, veprimi: value }))}
               >
-                <option value="">All</option>
+                <option value="">Të gjitha</option>
                 {VEPRIM_OPTIONS.map(item => (
                   <option key={item.id} value={item.id}>
                     {item.name}
@@ -1149,7 +1149,7 @@ export default function DitorReport() {
                         }`}
                       >
                         {col.key === "data"
-                          ? "GRAND TOTAL"
+                          ? "TOTALI"
                           : formatValue(col.key, totals[col.key])}
                       </td>
                     ))}

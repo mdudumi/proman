@@ -203,7 +203,7 @@ export default function Produktet() {
                     value={filters.kategoria_id}
                     onChange={value => setF("kategoria_id", value)}
                     options={options.kategorite}
-                    placeholder="All"
+                    placeholder="Të gjitha"
                     loading={lookupsLoading}
                   />
                 </div>
@@ -215,7 +215,7 @@ export default function Produktet() {
                     disabled={!kategoriaProdukte.length}
                     onChange={value => setF("produkti_id", value)}
                     options={kategoriaProdukte}
-                    placeholder="All"
+                    placeholder="Të gjitha"
                     loading={lookupsLoading}
                   />
                 </div>
@@ -226,7 +226,7 @@ export default function Produktet() {
                     value={filters.monedha_id}
                     onChange={value => setF("monedha_id", value)}
                     options={options.monedha}
-                    placeholder="All"
+                    placeholder="Të gjitha"
                     loading={lookupsLoading}
                   />
                 </div>
@@ -237,14 +237,14 @@ export default function Produktet() {
                     value={filters.bleresi_id}
                     onChange={value => setF("bleresi_id", value)}
                     options={options.bleresit}
-                    placeholder="All"
+                    placeholder="Të gjitha"
                     loading={lookupsLoading}
                   />
                 </div>
 
                 <div className="dtResetBox">
                   <button className="dtResetBtn" onClick={resetFilters}>
-                    Reset
+                    Pastro filtrat
                   </button>
                 </div>
               </div>

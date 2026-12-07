@@ -68,7 +68,7 @@ export default function MainLayout() {
 
           <button type="button" className="app-btn" onClick={handleLogout} disabled={loggingOut}>
             {loggingOut && <Spinner />}
-            Logout
+            Dil
           </button>
         </div>
       </header>

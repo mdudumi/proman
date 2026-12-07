@@ -243,7 +243,7 @@ const DitorForm = forwardRef(function DitorForm(
           <div className="field">
             <label>Veprimi</label>
             <ClearableSelect value={form.veprimi} onChange={value => setField("veprimi", value)}>
-              <option value="">Select</option>
+              <option value="">Zgjidh</option>
               {VEPRIMI_OPTIONS.map(veprimi => (
                 <option key={veprimi} value={veprimi}>
                   {veprimi}

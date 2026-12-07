@@ -154,7 +154,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
   }, [load, refreshKey]);
 
   async function remove(id) {
-    if (!window.confirm("Delete this record?")) return;
+    if (!window.confirm("Ta fshij këtë regjistrim? Ky veprim nuk kthehet mbrapsht.")) return;
 
     setDeletingId(id);
     const { error } = await supabase.from("ditor").delete().eq("id", id);
@@ -390,7 +390,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.kategoria_id}
               onChange={value => setF("kategoria_id", value)}
               options={kategorite}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -402,7 +402,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               disabled={!kategoriaProdukte.length}
               onChange={value => setF("produkti_id", value)}
               options={kategoriaProdukte}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -413,7 +413,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.monedha_id}
               onChange={value => setF("monedha_id", value)}
               options={monedha}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -424,7 +424,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.bleresi_id}
               onChange={value => setF("bleresi_id", value)}
               options={bleresit}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -435,7 +435,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.veprimi}
               onChange={value => setF("veprimi", value)}
             >
-              <option value="">All</option>
+              <option value="">Të gjitha</option>
               {VEPRIMI_OPTIONS.map(veprimi => (
                 <option key={veprimi} value={veprimi}>
                   {veprimi}
@@ -446,7 +446,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
 
           <div className="dtResetBox">
             <button className="dtResetBtn" onClick={resetFilters}>
-              Reset
+              Pastro filtrat
             </button>
           </div>
         </div>
@@ -569,7 +569,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
             {hasLoaded && !error && rows.length === 0 && (
               <tr>
                 <td colSpan="11" className="dtEmpty">
-                  No records found
+                  Nuk u gjet asnjë regjistrim
                 </td>
               </tr>
             )}
@@ -611,11 +611,12 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
                 </td>
                 <td className="num">{(isMoneyIn(r) ? plus(r.shuma_leke) : "") + formatMoney(r.shuma_leke)}</td>
                 <td className="actions">
-                  <button onClick={() => setEditRow(r)} disabled={deletingId === r.id}>✏️</button>
+                  <button onClick={() => setEditRow(r)} disabled={deletingId === r.id} title="Ndrysho" aria-label="Ndrysho">✏️</button>
                   <button
                     onClick={() => remove(r.id)}
                     disabled={deletingId === r.id}
-                    aria-label={deletingId === r.id ? "Duke fshirë…" : undefined}
+                    title="Fshi"
+                    aria-label={deletingId === r.id ? "Duke fshirë…" : "Fshi"}
                   >
                     {deletingId === r.id ? <Spinner size={12} /> : "🗑"}
                   </button>
@@ -686,7 +687,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
       )}
 
       {editRow && (
-        <Modal title="Edit Entry" onClose={() => setEditRow(null)}>
+        <Modal title="Ndrysho regjistrimin" onClose={() => setEditRow(null)}>
           <DitorForm
             mode="edit"
             initialData={{
