@@ -10,6 +10,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import "./reports.css";
 import "./DitorReport.css";
 import SearchSelect from "./SearchSelect";
 import DatePicker from "./DatePicker";
@@ -799,7 +800,7 @@ export default function DitorReport() {
   return (
     <div className="dr-page">
       <div className="dr-shell">
-        <div className="dr-card">
+        <div className="dr-card dr-filters-card">
           <div className="dr-card-head">
             <div className="dr-section-title">Filtra</div>
             <div className="dr-inline-actions">
@@ -917,7 +918,7 @@ export default function DitorReport() {
         </div>
 
         {showColumnPicker && (
-          <div className="dr-card">
+          <div className="dr-card dr-columns-card">
             <div className="dr-column-header">
               <div className="dr-section-title">Konfigurimi i kolonave</div>
               <div className="dr-inline-actions">

@@ -1,0 +1,68 @@
+/* The colours of the report pages (Bilanci, Faturat ditore, Gjendja / Mbyllja, Llogaritë): the
+   app's dark ones on screen, and light ones on paper, so a report printed from the browser has
+   dark text on white. DitorReport.css and OperationalReports.css take their colours from here. */
+:root {
+  --dr-card: var(--surface, rgba(255, 255, 255, 0.06));
+  --dr-card-soft: var(--surface2, rgba(255, 255, 255, 0.03));
+  --dr-border: var(--border);
+  --dr-border-strong: rgba(148, 163, 184, 0.32);
+  --dr-cell-border: rgba(148, 163, 184, 0.14);
+  --dr-text: var(--text);
+  --dr-text-soft: rgba(255, 255, 255, 0.75);
+  --dr-text-muted: var(--muted);
+  --dr-primary: #3b64e6;
+  --dr-primary-2: #4f7cff;
+  /* solid, so the rows don't show through the sticky header */
+  --dr-header: var(--bg);
+  --dr-group: rgba(255, 255, 255, 0.07);
+  --dr-subtotal: rgba(255, 255, 255, 0.04);
+  /* the blue of the entries table's totals, over the page colour, solid for the sticky row */
+  --dr-total: linear-gradient(rgba(110, 168, 255, 0.14), rgba(110, 168, 255, 0.14)), var(--bg);
+  --dr-total-line: rgba(110, 168, 255, 0.55);
+  --dr-negative: #ff8a8a;
+  --dr-field-bg: rgba(0, 0, 0, 0.18);
+  --dr-inset: rgba(0, 0, 0, 0.14);
+  --dr-table-bg: rgba(0, 0, 0, 0.1);
+  --dr-row-hover: rgba(255, 255, 255, 0.04);
+  --dr-btn-secondary-bg: rgba(255, 255, 255, 0.08);
+  --dr-btn-secondary-hover: rgba(255, 255, 255, 0.14);
+  --dr-note-border: rgba(245, 158, 11, 0.45);
+  --dr-note-bg: rgba(245, 158, 11, 0.12);
+  --dr-note-text: #fcd34d;
+  --dr-scroll-thumb: rgba(255, 255, 255, 0.18);
+  --dr-scroll-track: rgba(0, 0, 0, 0.18);
+  --dr-shadow: var(--shadow);
+  --dr-radius: 16px;
+}
+
+@media print {
+  :root {
+    --dr-card: #fff;
+    --dr-card-soft: #fff;
+    --dr-border: #d9e2ec;
+    --dr-border-strong: #c3d0de;
+    --dr-cell-border: #e2e8f0;
+    --dr-text: #0f172a;
+    --dr-text-soft: #475569;
+    --dr-text-muted: #64748b;
+    --dr-header: #dbe4ee;
+    --dr-group: #e2e8f0;
+    --dr-subtotal: #f1f5f9;
+    --dr-total: #dbe9f6;
+    --dr-total-line: #0f172a;
+    --dr-negative: #c00000;
+    --dr-field-bg: #fff;
+    --dr-inset: #f8fbff;
+    --dr-table-bg: #fff;
+    --dr-row-hover: #fff;
+    --dr-note-border: #d97706;
+    --dr-note-bg: #fef3c7;
+    --dr-note-text: #92400e;
+    --dr-shadow: none;
+  }
+
+  /* white paper even with "background graphics" switched on */
+  body {
+    background: #fff !important;
+  }
+}

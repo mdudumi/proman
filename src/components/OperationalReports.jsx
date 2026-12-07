@@ -11,6 +11,7 @@ import DatePicker from "./DatePicker";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 import { TABLE_MARGIN, contentBox, drawContinuationBand, drawFooter, drawTitleBand } from "../lib/pdfPage";
 import { plus } from "../lib/format";
+import "./reports.css";
 import "./OperationalReports.css";
 
 const number = value => Number(value || 0);
