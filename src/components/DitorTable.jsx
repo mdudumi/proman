@@ -127,7 +127,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     const to = from + PAGE_SIZE - 1;
 
     setLoading(true);
-    const { data, error, count } = await entriesQuery(queryFilters, { count: "exact" }).range(from, to);
+    // Newest first, so the first page holds the latest entries; the exports stay in date order.
+    const { data, error, count } = await entriesQuery(queryFilters, { count: "exact" }, { newestFirst: true }).range(from, to);
     if (request !== lastRequest.current) return;
 
     setLoading(false);
