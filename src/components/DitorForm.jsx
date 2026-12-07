@@ -2,14 +2,18 @@ import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { CATEGORY_IDS, NOT_ENTRY_CATEGORY_IDS } from "../lib/categoryIds";
 import { formatMoney } from "../lib/format";
-import { todayIso } from "../lib/dates";
-import { VEPRIMI_OPTIONS } from "../lib/ditorEntries";
+import { toIso, todayIso } from "../lib/dates";
+import { VEPRIMI_OPTIONS, direction } from "../lib/ditorEntries";
+import { fetchProducts } from "../lib/produktet";
 import SearchSelect from "./SearchSelect";
 import AmountInput from "./AmountInput";
 import DatePicker from "./DatePicker";
 import ClearableSelect from "./ClearableSelect";
 import { Spinner } from "./Loading";
 import "./DitorForm.css";
+
+// A price per kg more than this many times above or below the product's average gets a warning.
+const PRICE_RANGE = 2;
 
 // The date last picked in the add form. It's kept until the page reloads, so the form reopens on it.
 let rememberedDate = "";
@@ -117,6 +121,40 @@ const DitorForm = forwardRef(function DitorForm(
   // 👉 calculated field
   const cmimi_njesi =
     sasia > 0 ? formatMoney(shuma_leke / sasia) : "";
+
+  // The product's average price per kg over the last 12 months, bought and sold, to catch a typing
+  // mistake (a zero too many or too few) before it's saved. Only a warning: saving still works.
+  const [average, setAverage] = useState(null);
+  useEffect(() => {
+    const produktiId = form.produkti_id;
+    if (!produktiId || isTjeter) return;
+    let current = true;
+    const yearAgo = new Date();
+    yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+    fetchProducts({ produkti_id: produktiId, fromDate: toIso(yearAgo) })
+      .then(rows => {
+        const row = rows.find(r => String(r.produktiId) === String(produktiId));
+        if (current) setAverage({ produktiId, hyrje: row?.kostoHyrje ?? null, dalje: row?.kostoDalje ?? null });
+      })
+      // The check helps, it isn't needed: without the average, there's just no warning.
+      .catch(err => console.error(err));
+    return () => {
+      current = false;
+    };
+  }, [form.produkti_id, isTjeter]);
+
+  const sold = direction(form.veprimi) === "Shitje/Dalje";
+  const bought = direction(form.veprimi) === "Hyrje/Blerje";
+  const usualPrice =
+    average && String(average.produktiId) === String(form.produkti_id) && !isTjeter && (sold || bought)
+      ? sold ? average.dalje : average.hyrje
+      : null;
+  const unitPrice = sasia > 0 && shuma_leke > 0 ? shuma_leke / sasia : null;
+  const priceWarning =
+    usualPrice && unitPrice && (unitPrice > usualPrice * PRICE_RANGE || unitPrice < usualPrice / PRICE_RANGE)
+      ? `Kujdes: ${formatMoney(unitPrice)} lekë/kg është larg çmimit mesatar të ${sold ? "shitjes" : "blerjes"} ` +
+        `së këtij produkti në 12 muajt e fundit (${formatMoney(usualPrice)} lekë/kg). Kontrolloni sasinë dhe shumën.`
+      : "";
 
   const isValid =
     form.kategoria_id &&
@@ -277,6 +315,12 @@ const DitorForm = forwardRef(function DitorForm(
             </div>
           )}
         </div>
+
+        {priceWarning && (
+          <div className="form-warning" role="status">
+            {priceWarning}
+          </div>
+        )}
 
         {!hideBottomButton && (
           <div className={`footer ${isModal ? "footer--modal" : ""}`}>
