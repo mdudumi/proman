@@ -14,6 +14,7 @@ import "./DitorReport.css";
 import OperationalReports from "./OperationalReports";
 import SearchSelect from "./SearchSelect";
 import DatePicker from "./DatePicker";
+import PeriodShortcuts from "./PeriodShortcuts";
 import ClearableSelect from "./ClearableSelect";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 
@@ -826,6 +827,11 @@ export default function DitorReport() {
 
         <div className={`dr-card ${reportSection !== "balance" ? "dr-hidden" : ""}`}>
           <div className="dr-section-title">Filtra</div>
+          <PeriodShortcuts
+            fromDate={filters.fromDate}
+            toDate={filters.toDate}
+            onChange={dates => setFilters(prev => ({ ...prev, ...dates }))}
+          />
 
           <div className="dr-filters">
             <div className="dr-field">

@@ -2,6 +2,7 @@ import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { CATEGORY_IDS, NOT_ENTRY_CATEGORY_IDS } from "../lib/categoryIds";
 import { formatMoney } from "../lib/format";
+import { todayIso } from "../lib/dates";
 import { VEPRIMI_OPTIONS } from "../lib/ditorEntries";
 import SearchSelect from "./SearchSelect";
 import AmountInput from "./AmountInput";
@@ -12,12 +13,6 @@ import "./DitorForm.css";
 
 // The date last picked in the add form. It's kept until the page reloads, so the form reopens on it.
 let rememberedDate = "";
-
-// Today in local time; toISOString() would give yesterday's date just after midnight.
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 const DitorForm = forwardRef(function DitorForm(
   { mode = "create", initialData, onSaved, onCancel, hideBottomButton = false },
@@ -32,7 +27,7 @@ const DitorForm = forwardRef(function DitorForm(
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState(() => ({
-    data: initialData?.data || rememberedDate || today(),
+    data: initialData?.data || rememberedDate || todayIso(),
     kategoria_id: initialData?.kategoria_id || "",
     produkti_id: initialData?.produkti_id || "",
     monedha_id: initialData?.monedha_id || "",

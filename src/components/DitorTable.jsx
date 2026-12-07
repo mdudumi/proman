@@ -19,6 +19,7 @@ import DitorForm from "./DitorForm";
 import SearchSelect from "./SearchSelect";
 import DatePicker from "./DatePicker";
 import ClearableSelect from "./ClearableSelect";
+import PeriodShortcuts from "./PeriodShortcuts";
 import DitorTotals from "./DitorTotals";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 import "./DitorTable.css";
@@ -225,6 +226,13 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     setFilters(prev => withFilter(prev, name, value, produkte));
   }
 
+  // Both dates at once, from the period buttons.
+  function setDates({ fromDate, toDate }) {
+    setPage(1);
+    setSelected({});
+    setFilters(prev => ({ ...prev, fromDate, toDate }));
+  }
+
   function resetFilters() {
     setPage(1);
     setSelected({});
@@ -364,6 +372,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     <div className="dtWrap">
       <div className="dtFilters">
         <div className="dtFiltersTitle">Filtra</div>
+        {/* Inside a year, the year sets the dates: only Nga/Në narrow it down. */}
+        {!year && <PeriodShortcuts fromDate={filters.fromDate} toDate={filters.toDate} onChange={setDates} />}
 
         <div className="dtFiltersGrid">
           <div>

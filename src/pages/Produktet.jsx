@@ -7,6 +7,7 @@ import { exportProductsExcel, exportProductsPdf } from "../lib/produktetExport";
 import { formatMoney, plus, withKg, withLeke } from "../lib/format";
 import useFetched from "../lib/useFetched";
 import DatePicker from "../components/DatePicker";
+import PeriodShortcuts from "../components/PeriodShortcuts";
 import SearchSelect from "../components/SearchSelect";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "../components/Loading";
 import "../components/DitorTable.css";
@@ -185,6 +186,11 @@ export default function Produktet() {
           <div className="dtWrap">
             <div className="dtFilters">
               <div className="dtFiltersTitle">Filtra</div>
+              <PeriodShortcuts
+                fromDate={filters.fromDate}
+                toDate={filters.toDate}
+                onChange={dates => setFilters(prev => ({ ...prev, ...dates }))}
+              />
 
               <div className="dtFiltersGrid">
                 <div>
