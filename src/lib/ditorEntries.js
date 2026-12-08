@@ -19,14 +19,17 @@ const ENTRY_SELECT = `
 // Supabase returns at most this many rows per request.
 const BATCH_SIZE = 1000;
 
-// Entries matching the dashboard filters, oldest first. The id keeps the order stable between pages.
-export function entriesQuery(filters, options) {
+// Entries matching the dashboard filters, oldest first, or with `newestFirst` the latest first,
+// as the table on screen shows them, so the entries of the last days are on its first page.
+// The id keeps the order stable between pages.
+export function entriesQuery(filters, options, { newestFirst = false } = {}) {
+  const ascending = !newestFirst;
   let q = supabase
     .from("ditor")
     .select(ENTRY_SELECT, options)
-    .order("data", { ascending: true })
-    .order("created_at", { ascending: true })
-    .order("id", { ascending: true });
+    .order("data", { ascending })
+    .order("created_at", { ascending })
+    .order("id", { ascending });
 
   if (filters.fromDate) q = q.gte("data", filters.fromDate);
   if (filters.toDate) q = q.lte("data", filters.toDate);
@@ -249,7 +252,7 @@ export function selectionFilters(rows, filters) {
   return { ...filters, produkti_id: oneProduct ? produktiId : "", bleresi_id: oneParty ? bleresiId : "" };
 }
 
-// The dashboard table's order, for entries already loaded: oldest first, as entriesQuery sorts.
+// The exports' order, for entries already loaded: oldest first, as entriesQuery sorts by default.
 export const byEntryOrder = (a, b) =>
   String(a.data ?? "").localeCompare(String(b.data ?? "")) ||
   String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")) ||

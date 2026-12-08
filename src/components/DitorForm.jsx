@@ -2,7 +2,9 @@ import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { CATEGORY_IDS, NOT_ENTRY_CATEGORY_IDS } from "../lib/categoryIds";
 import { formatMoney } from "../lib/format";
-import { VEPRIMI_OPTIONS } from "../lib/ditorEntries";
+import { toIso, todayIso } from "../lib/dates";
+import { VEPRIMI_OPTIONS, direction } from "../lib/ditorEntries";
+import { fetchProducts } from "../lib/produktet";
 import SearchSelect from "./SearchSelect";
 import AmountInput from "./AmountInput";
 import DatePicker from "./DatePicker";
@@ -10,14 +12,11 @@ import ClearableSelect from "./ClearableSelect";
 import { Spinner } from "./Loading";
 import "./DitorForm.css";
 
+// A price per kg more than this many times above or below the product's average gets a warning.
+const PRICE_RANGE = 2;
+
 // The date last picked in the add form. It's kept until the page reloads, so the form reopens on it.
 let rememberedDate = "";
-
-// Today in local time; toISOString() would give yesterday's date just after midnight.
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 const DitorForm = forwardRef(function DitorForm(
   { mode = "create", initialData, onSaved, onCancel, hideBottomButton = false },
@@ -32,7 +31,7 @@ const DitorForm = forwardRef(function DitorForm(
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState(() => ({
-    data: initialData?.data || rememberedDate || today(),
+    data: initialData?.data || rememberedDate || todayIso(),
     kategoria_id: initialData?.kategoria_id || "",
     produkti_id: initialData?.produkti_id || "",
     monedha_id: initialData?.monedha_id || "",
@@ -122,6 +121,40 @@ const DitorForm = forwardRef(function DitorForm(
   // 👉 calculated field
   const cmimi_njesi =
     sasia > 0 ? formatMoney(shuma_leke / sasia) : "";
+
+  // The product's average price per kg over the last 12 months, bought and sold, to catch a typing
+  // mistake (a zero too many or too few) before it's saved. Only a warning: saving still works.
+  const [average, setAverage] = useState(null);
+  useEffect(() => {
+    const produktiId = form.produkti_id;
+    if (!produktiId || isTjeter) return;
+    let current = true;
+    const yearAgo = new Date();
+    yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+    fetchProducts({ produkti_id: produktiId, fromDate: toIso(yearAgo) })
+      .then(rows => {
+        const row = rows.find(r => String(r.produktiId) === String(produktiId));
+        if (current) setAverage({ produktiId, hyrje: row?.kostoHyrje ?? null, dalje: row?.kostoDalje ?? null });
+      })
+      // The check helps, it isn't needed: without the average, there's just no warning.
+      .catch(err => console.error(err));
+    return () => {
+      current = false;
+    };
+  }, [form.produkti_id, isTjeter]);
+
+  const sold = direction(form.veprimi) === "Shitje/Dalje";
+  const bought = direction(form.veprimi) === "Hyrje/Blerje";
+  const usualPrice =
+    average && String(average.produktiId) === String(form.produkti_id) && !isTjeter && (sold || bought)
+      ? sold ? average.dalje : average.hyrje
+      : null;
+  const unitPrice = sasia > 0 && shuma_leke > 0 ? shuma_leke / sasia : null;
+  const priceWarning =
+    usualPrice && unitPrice && (unitPrice > usualPrice * PRICE_RANGE || unitPrice < usualPrice / PRICE_RANGE)
+      ? `Kujdes: ${formatMoney(unitPrice)} lekë/kg është larg çmimit mesatar të ${sold ? "shitjes" : "blerjes"} ` +
+        `së këtij produkti në 12 muajt e fundit (${formatMoney(usualPrice)} lekë/kg). Kontrolloni sasinë dhe shumën.`
+      : "";
 
   const isValid =
     form.kategoria_id &&
@@ -243,7 +276,7 @@ const DitorForm = forwardRef(function DitorForm(
           <div className="field">
             <label>Veprimi</label>
             <ClearableSelect value={form.veprimi} onChange={value => setField("veprimi", value)}>
-              <option value="">Select</option>
+              <option value="">Zgjidh</option>
               {VEPRIMI_OPTIONS.map(veprimi => (
                 <option key={veprimi} value={veprimi}>
                   {veprimi}
@@ -277,11 +310,17 @@ const DitorForm = forwardRef(function DitorForm(
                 type="text"
                 value={cmimi_njesi}
                 readOnly
-                className="input-readonly"
+                className="amount-input input-readonly"
               />
             </div>
           )}
         </div>
+
+        {priceWarning && (
+          <div className="form-warning" role="status">
+            {priceWarning}
+          </div>
+        )}
 
         {!hideBottomButton && (
           <div className={`footer ${isModal ? "footer--modal" : ""}`}>

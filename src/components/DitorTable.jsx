@@ -19,6 +19,7 @@ import DitorForm from "./DitorForm";
 import SearchSelect from "./SearchSelect";
 import DatePicker from "./DatePicker";
 import ClearableSelect from "./ClearableSelect";
+import PeriodShortcuts from "./PeriodShortcuts";
 import DitorTotals from "./DitorTotals";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 import "./DitorTable.css";
@@ -49,6 +50,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
   // Numbers each request, so a slow answer to an older one can't replace a newer one's rows.
   const lastRequest = useRef(0);
   const [editRow, setEditRow] = useState(null);
+  // The entry being copied: the add form opens with its party, product, Monedha and Veprimi.
+  const [copyRow, setCopyRow] = useState(null);
   const [page, setPage] = useState(1);
   const [totalRows, setTotalRows] = useState(0);
   const [exporting, setExporting] = useState("");
@@ -127,7 +130,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     const to = from + PAGE_SIZE - 1;
 
     setLoading(true);
-    const { data, error, count } = await entriesQuery(queryFilters, { count: "exact" }).range(from, to);
+    // Newest first, so the first page holds the latest entries; the exports stay in date order.
+    const { data, error, count } = await entriesQuery(queryFilters, { count: "exact" }, { newestFirst: true }).range(from, to);
     if (request !== lastRequest.current) return;
 
     setLoading(false);
@@ -153,7 +157,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
   }, [load, refreshKey]);
 
   async function remove(id) {
-    if (!window.confirm("Delete this record?")) return;
+    if (!window.confirm("Ta fshij këtë regjistrim? Ky veprim nuk kthehet mbrapsht.")) return;
 
     setDeletingId(id);
     const { error } = await supabase.from("ditor").delete().eq("id", id);
@@ -222,6 +226,13 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     setPage(1);
     setSelected({});
     setFilters(prev => withFilter(prev, name, value, produkte));
+  }
+
+  // Both dates at once, from the period buttons.
+  function setDates({ fromDate, toDate }) {
+    setPage(1);
+    setSelected({});
+    setFilters(prev => ({ ...prev, fromDate, toDate }));
   }
 
   function resetFilters() {
@@ -363,6 +374,8 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     <div className="dtWrap">
       <div className="dtFilters">
         <div className="dtFiltersTitle">Filtra</div>
+        {/* Inside a year, the year sets the dates: only Nga/Në narrow it down. */}
+        {!year && <PeriodShortcuts fromDate={filters.fromDate} toDate={filters.toDate} onChange={setDates} />}
 
         <div className="dtFiltersGrid">
           <div>
@@ -389,7 +402,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.kategoria_id}
               onChange={value => setF("kategoria_id", value)}
               options={kategorite}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -401,7 +414,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               disabled={!kategoriaProdukte.length}
               onChange={value => setF("produkti_id", value)}
               options={kategoriaProdukte}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -412,7 +425,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.monedha_id}
               onChange={value => setF("monedha_id", value)}
               options={monedha}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -423,7 +436,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.bleresi_id}
               onChange={value => setF("bleresi_id", value)}
               options={bleresit}
-              placeholder="All"
+              placeholder="Të gjitha"
               loading={lookupsLoading}
             />
           </div>
@@ -434,7 +447,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               value={filters.veprimi}
               onChange={value => setF("veprimi", value)}
             >
-              <option value="">All</option>
+              <option value="">Të gjitha</option>
               {VEPRIMI_OPTIONS.map(veprimi => (
                 <option key={veprimi} value={veprimi}>
                   {veprimi}
@@ -445,7 +458,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
 
           <div className="dtResetBox">
             <button className="dtResetBtn" onClick={resetFilters}>
-              Reset
+              Pastro filtrat
             </button>
           </div>
         </div>
@@ -568,7 +581,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
             {hasLoaded && !error && rows.length === 0 && (
               <tr>
                 <td colSpan="11" className="dtEmpty">
-                  No records found
+                  Nuk u gjet asnjë regjistrim
                 </td>
               </tr>
             )}
@@ -610,11 +623,13 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
                 </td>
                 <td className="num">{(isMoneyIn(r) ? plus(r.shuma_leke) : "") + formatMoney(r.shuma_leke)}</td>
                 <td className="actions">
-                  <button onClick={() => setEditRow(r)} disabled={deletingId === r.id}>✏️</button>
+                  <button onClick={() => setCopyRow(r)} title="Kopjo si regjistrim të ri" aria-label="Kopjo">📋</button>
+                  <button onClick={() => setEditRow(r)} disabled={deletingId === r.id} title="Ndrysho" aria-label="Ndrysho">✏️</button>
                   <button
                     onClick={() => remove(r.id)}
                     disabled={deletingId === r.id}
-                    aria-label={deletingId === r.id ? "Duke fshirë…" : undefined}
+                    title="Fshi"
+                    aria-label={deletingId === r.id ? "Duke fshirë…" : "Fshi"}
                   >
                     {deletingId === r.id ? <Spinner size={12} /> : "🗑"}
                   </button>
@@ -684,8 +699,38 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
         </Modal>
       )}
 
+      {copyRow && (
+        <Modal title="Kopjo regjistrimin" onClose={() => setCopyRow(null)}>
+          <p className="dtDialogText">
+            Nga regjistrimi i {formatDate(copyRow.data)}:{" "}
+            {isTjeterEntry(copyRow)
+              ? `${formatMoney(copyRow.shuma_leke)} lekë.`
+              : `${withKg(copyRow.sasia)} × ${formatMoney(copyRow.sasia ? copyRow.shuma_leke / copyRow.sasia : 0)} lekë = ${formatMoney(copyRow.shuma_leke)} lekë.`}{" "}
+            Plotësoni sasinë dhe shumën e re.
+          </p>
+          {/* Sasia and Shuma start empty, so the copy can't be saved by mistake as a second
+              entry of the same goods; a Tjetër entry's quantity is always 1. */}
+          <DitorForm
+            mode="create"
+            initialData={{
+              kategoria_id: copyRow.kategoria?.id || "",
+              produkti_id: copyRow.produkti?.id || "",
+              monedha_id: copyRow.monedha?.id || "",
+              bleresi_shitesi_id: copyRow.bleresi?.id || "",
+              veprimi: copyRow.veprimi,
+              sasia: isTjeterEntry(copyRow) ? "1" : ""
+            }}
+            onSaved={() => {
+              setCopyRow(null);
+              setChanges(n => n + 1);
+              load();
+            }}
+          />
+        </Modal>
+      )}
+
       {editRow && (
-        <Modal title="Edit Entry" onClose={() => setEditRow(null)}>
+        <Modal title="Ndrysho regjistrimin" onClose={() => setEditRow(null)}>
           <DitorForm
             mode="edit"
             initialData={{

@@ -17,8 +17,9 @@ function parseAmount(text) {
 /**
  * A number field that shows thousands with commas while typing: 10000 shows as 10,000.
  * `value` and `onChange` use the plain number text ("10000.5"), so the form works with it as before.
+ * The `amount-input` class gives it the size of the other calculation numbers (--num-font-size).
  */
-export default function AmountInput({ value, onChange, ...props }) {
+export default function AmountInput({ value, onChange, className, ...props }) {
   const inputRef = useRef(null);
   const caretRef = useRef(null);
 
@@ -38,6 +39,7 @@ export default function AmountInput({ value, onChange, ...props }) {
   return (
     <input
       {...props}
+      className={className ? `amount-input ${className}` : "amount-input"}
       ref={inputRef}
       type="text"
       inputMode="decimal"

@@ -436,11 +436,12 @@
 
 .dr-table tbody td {
   background: #fff;
-  font-size: 13px;
+  font-size: var(--num-font-size);
   color: #000000;
 }
 
 .dr-table tfoot td {
+  font-size: var(--num-font-size);
   color: #000000;
 }
 
@@ -606,6 +607,11 @@
 
   .dr-table thead th {
     position: static;
+  }
+
+  /* On paper the nine columns are narrower than on screen, so the rows keep a smaller size */
+  .dr-table tbody td {
+    font-size: 13px;
   }
 
   .dr-table tfoot td {

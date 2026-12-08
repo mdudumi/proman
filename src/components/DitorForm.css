@@ -90,6 +90,11 @@
   transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
 }
 
+/* Sasia, Shuma and the unit price: as large as the numbers in the tables */
+.form-grid input.amount-input{
+  font-size: var(--num-font-size);
+}
+
 /* Filled in by the form, not typed: unit price, and Sasia for Tjetër */
 .form-grid input.input-readonly{
   opacity: .65;
@@ -150,3 +155,15 @@
 .btnSecondary:hover{ background: rgba(255,255,255,.10); }
 .btnSecondary:active{ transform: translateY(1px); }
 .btnSecondary:disabled{ opacity: .45; cursor: not-allowed; }
+
+/* A price per kg far from the product's usual one: a warning, the entry can still be saved */
+.form-warning{
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(245,158,11,.45);
+  background: rgba(245,158,11,.12);
+  color: #fcd34d;
+  font-size: 13px;
+  line-height: 1.4;
+}

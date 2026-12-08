@@ -37,7 +37,7 @@ export default function SearchSelect({
   value,
   onChange,
   options,
-  placeholder = "Select",
+  placeholder = "Zgjidh",
   disabled = false,
   loading = false
 }) {
@@ -54,7 +54,7 @@ export default function SearchSelect({
 
   const selected = options.find(o => String(o.id) === String(value));
 
-  // The empty choice ("All", "Select") comes first, and only when not searching.
+  // The empty choice ("Të gjitha", "Zgjidh") comes first, and only when not searching.
   const visibleOptions = useMemo(() => {
     const q = normalize(query.trim());
     if (q) return options.filter(o => normalize(o.name).includes(q));

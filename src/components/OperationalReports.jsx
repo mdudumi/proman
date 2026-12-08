@@ -42,7 +42,8 @@ const COLUMNS = {
   ledger: [["Blerësi / Shitësi", "text"], ["Hyrje", "text"], ["Dalje / Pagesa", "text"], ["Detyrimi", "num"]]
 };
 const SKELETON_ROWS = 8;
-const ROW_HEIGHT = 31;
+// A real row's height, with its numbers at --num-font-size, so the placeholders don't jump.
+const ROW_HEIGHT = 35;
 
 export default function OperationalReports() {
   const [view, setView] = useState("daily");

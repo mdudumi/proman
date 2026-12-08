@@ -179,6 +179,7 @@
 .num{
   text-align:right;
   font-variant-numeric:tabular-nums;
+  font-size:var(--num-font-size);
 }
 
 .actions{
@@ -245,14 +246,13 @@
   z-index:2;
 }
 
-/* Smaller than the rows, like the header: the totals are longer numbers than any single row,
-   and a wider cell would widen its column and make the table scroll sideways */
+/* As large as the rows' numbers, so the totals are as easy to read as what they add up */
 .dtTotals td{
   padding:8px 12px;
   border-top:1px solid rgba(110,168,255,.35);
   /* a blue tint over the page colour, solid so the rows don't show through */
   background:linear-gradient(rgba(110,168,255,.14), rgba(110,168,255,.14)), var(--bg);
-  font-size:12px;
+  font-size:var(--num-font-size);
   font-weight:700;
   white-space:nowrap;
 }
