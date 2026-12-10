@@ -72,12 +72,12 @@ function sumTotals(rows) {
 /**
  * One row per year with the entries matching `filters`: how many, Hyrje and Dalje in kg and lekë,
  * and their difference, with a Totali row for every year together. Clicking a year's row (or its
- * year) calls `onPickYear` with it.
+ * year) calls `onPickYear` with it. A new `reloadKey` (an entry added) adds them up again.
  */
-export default function YearComparison({ filters, onPickYear }) {
+export default function YearComparison({ filters, onPickYear, reloadKey }) {
   // Until the first answer there's nothing to show; after that, what's on screen stays, dimmed,
   // while a newer answer loads.
-  const result = useFetched(fetchYearTotals, filters);
+  const result = useFetched(fetchYearTotals, filters, { reloadKey });
   const loadError = result.error && !result.stale ? result.error : "";
   const loading = !loadError && (!result.loaded || Boolean(result.error));
   const refreshing = !loading && !loadError && result.stale;

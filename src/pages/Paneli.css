@@ -1,0 +1,145 @@
+/* Paneli: the period buttons, four cards with the period's numbers, then the latest entries.
+   The table borrows the entries table's look (DitorTable.css); only what it adds is here. */
+
+.pnPeriod{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  margin-bottom:12px;
+}
+
+.pnPeriod .periodShortcuts{
+  margin-bottom:0;
+}
+
+.pnPeriodText{
+  color:var(--muted);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+
+.pnError{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+  padding:10px 12px;
+  border:1px solid rgba(255,138,138,.35);
+  border-radius:12px;
+  background:rgba(127,29,29,.18);
+  color:#ff8a8a;
+  font-size:13px;
+}
+
+.pnError .dtRetryBtn{
+  margin-left:auto;
+}
+
+/* CARDS */
+.pnCards{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.pnCard{
+  min-width:0;
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:linear-gradient(180deg, var(--surface), var(--surface2));
+  box-shadow:var(--shadow);
+}
+
+.pnCardLabel{
+  color:var(--muted);
+  font-size:13px;
+  font-weight:800;
+}
+
+.pnCardValue{
+  margin-top:8px;
+  font-size:clamp(20px, 1.6vw, 26px);
+  font-weight:900;
+  line-height:1.15;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+}
+
+/* "lekë" after an amount: smaller, so the number gets the room */
+.pnUnit{
+  font-size:.6em;
+  font-weight:700;
+  letter-spacing:0;
+  color:var(--muted);
+}
+
+.pnCardSub{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* the difference: green for more money in than out, red for less */
+.pnPos{
+  color:#6ee7a0;
+}
+
+.pnNeg{
+  color:#ff8a8a;
+}
+
+/* LATEST ENTRIES */
+.pnLatestHead{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.pnLatestHead .dtFiltersTitle{
+  margin-bottom:0;
+}
+
+.pnMore{
+  color:#6ea8ff;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.pnMore:hover{
+  text-decoration:underline;
+}
+
+.pnMore:focus-visible{
+  outline:2px solid #6ea8ff;
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+/* six columns, so it needn't be as wide as the entries table before it scrolls */
+.dtTable.pnLatestTable{
+  min-width:640px;
+}
+
+.pnLatestTable thead th.num{
+  text-align:right;
+}
+
+@media (max-width:1200px){
+  .pnCards{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width:560px){
+  .pnCards{
+    grid-template-columns:1fr;
+  }
+}

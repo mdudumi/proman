@@ -3,11 +3,14 @@ import AppLayout from "./layout/AppLayout.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import KategoriaAdmin from "./pages/KategoriaAdmin.jsx";
 import Login from "./pages/Login.jsx";
+import Paneli from "./pages/Paneli.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Produktet from "./pages/Produktet.jsx";
 import Vitet from "./pages/Vitet.jsx";
 import DitorReport from "./components/DitorReport";
+import OperationalReports from "./components/OperationalReports";
 
+// The pages, as the sidebar lists them (layout/navigation.js).
 export default function App() {
   return (
     <Routes>
@@ -20,15 +23,23 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/produktet" element={<Produktet />} />
+        <Route path="/" element={<Paneli />} />
+        <Route path="/regjistrimet" element={<Dashboard />} />
         <Route path="/vitet" element={<Vitet />} />
+        <Route path="/produktet" element={<Produktet />} />
+        <Route path="/raportet/bilanci" element={<DitorReport />} />
+        {/* A key each, so every report starts with its own dates */}
+        <Route path="/raportet/faturat" element={<OperationalReports key="daily" view="daily" />} />
+        <Route path="/raportet/gjendja" element={<OperationalReports key="stock" view="stock" />} />
+        <Route path="/raportet/llogarite" element={<OperationalReports key="ledger" view="ledger" />} />
         <Route path="/admin/kategoria" element={<KategoriaAdmin />} />
-        <Route path="/ditor-report" element={<DitorReport />} />
+
+        {/* The old addresses, so bookmarks still work */}
+        <Route path="/dashboard" element={<Navigate to="/regjistrimet" replace />} />
+        <Route path="/ditor-report" element={<Navigate to="/raportet/bilanci" replace />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
