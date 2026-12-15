@@ -4,6 +4,7 @@ import { fetchFilterOptions, withFilter } from "../lib/ditorEntries";
 import { PRODUCT_COLUMNS, fetchProducts, productTotals, sortProducts } from "../lib/produktet";
 import { exportProductsExcel, exportProductsPdf } from "../lib/produktetExport";
 import { formatMoney, plus, withKg, withLeke } from "../lib/format";
+import { nextSort } from "../lib/sortRows";
 import useFetched from "../lib/useFetched";
 import useEntriesVersion from "../layout/useEntriesVersion";
 import DatePicker from "../components/DatePicker";
@@ -170,10 +171,7 @@ export default function Produktet() {
   // Clicking a column header sorts by it: A to Z (or smallest first), then Z to A, then back to the
   // original order of the rows.
   function sortBy(column) {
-    setSort(prev => {
-      if (prev.key !== column.key) return { key: column.key, dir: "asc" };
-      return prev.dir === "asc" ? { key: column.key, dir: "desc" } : { key: null, dir: "asc" };
-    });
+    setSort(prev => nextSort(prev, column.key));
   }
 
   return (

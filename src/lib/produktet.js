@@ -1,5 +1,6 @@
 import { supabase } from "./supabaseClient";
 import { CATEGORY_IDS } from "./categoryIds";
+import { sortRows } from "./sortRows";
 
 // The products page (Produktet): one row per product, added up by the database
 // (rpc_produktet, supabase/migrations/20261109_produktet.sql).
@@ -78,25 +79,8 @@ export async function fetchProducts(filters) {
     );
 }
 
-const byName = (a, b) => a.produkti.localeCompare(b.produkti);
-
-/**
- * The rows sorted by `sort` = { key, dir }, with dir "asc" or "desc". Without a key they go by
- * product name. Rows with nothing in the sorted column (null, shown as "—") come last
- * either way, and equal rows keep the product name order.
- */
-export function sortProducts(rows, { key, dir }) {
-  const sorted = [...rows];
-  if (!key) return sorted.sort(byName);
-  const sign = dir === "asc" ? 1 : -1;
-  return sorted.sort((a, b) => {
-    const x = a[key];
-    const y = b[key];
-    if (x == null || y == null) return (x == null) - (y == null) || byName(a, b);
-    const order = typeof x === "string" ? x.localeCompare(y) : x - y;
-    return order * sign || byName(a, b);
-  });
-}
+/** The rows sorted by `sort` = { key, dir } (sortRows), by product name without a key. */
+export const sortProducts = (rows, sort) => sortRows(rows, sort, "produkti");
 
 /** The footer: kilograms and lekë added up over the rows. */
 export function productTotals(rows) {
