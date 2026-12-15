@@ -169,10 +169,12 @@ export const averagePerKg = line => (line.sasia ? line.shumaMall / line.sasia : 
 // The Dalje line is `moneyIn`: its lekë came in, so they get a "+".
 // Filtered to Import or Export, the one line is named after it: it holds only those entries.
 // With one Blerësi/Shitësi, each total gets a `share` line under it with its Tjetër (money)
-// part, and the last line is the balance with that party instead. For a buyer (sold more goods
-// to than bought from) it's Hyrje - Dalje: his payments minus the goods, TVSH and reconciliations
-// charged to him. For a supplier it's Dalje - Hyrje: the payments to him minus what he charged.
-// Either way + means paid in advance, - still to be paid. Its kg follow the Diferenca.
+// part, and the last line is the balance with that party instead: Hyrje - Dalje, as Llogaritë's
+// Detyrimi, whoever the party is. Hyrje is what the owner got from them (goods, payments), Dalje
+// what he gave them (goods, payments, reconciliations charged to them). So - means the party
+// still owes the owner, + that the owner still owes the party. It used to switch to Dalje - Hyrje
+// for a supplier, guessed from the goods in the period alone, so a reconciliation (Tjetër) or a
+// date range could flip its sign. Its kg follow the Diferenca.
 export function totalsLines(totals, filters, { selected = false } = {}) {
   const oneProduct = Boolean(filters.produkti_id);
   const oneParty = Boolean(filters.bleresi_id);
@@ -216,16 +218,15 @@ export function totalsLines(totals, filters, { selected = false } = {}) {
     const [hyrje, dalje] = VEPRIME.map(v => totals[v.value]);
     const sasia = oneProduct ? Math.round((hyrje.sasia - dalje.sasia) * 1000) / 1000 || 0 : null;
     if (oneParty) {
-      const buyer = dalje.shumaMall >= hyrje.shumaMall;
       // A plain hyphen: the PDF's built-in font has no minus sign (−), and garbles the whole line.
-      const lekeLabel = buyer ? "Hyrje - Dalje" : "Dalje - Hyrje";
       lines.push({
         key: "balance",
-        label: `Gjendja me ${buyer ? "blerësin" : "shitësin"} (${oneProduct ? `lekë: ${lekeLabel}, kg: Hyrje - Dalje` : lekeLabel})`,
+        label: "Gjendja me blerësin/shitësin (Hyrje - Dalje)",
         sasia,
-        shuma: roundLeke(buyer ? hyrje.shuma - dalje.shuma : dalje.shuma - hyrje.shuma),
+        shuma: roundLeke(hyrje.shuma - dalje.shuma),
         average: null,
-        difference: true
+        difference: true,
+        balance: true
       });
     } else {
       lines.push({
