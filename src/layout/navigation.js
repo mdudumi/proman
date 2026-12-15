@@ -10,7 +10,8 @@ export const NAV_GROUPS = [
     items: [
       { to: "/regjistrimet", label: "Forma Hyrëse", icon: "regjistrimet" },
       { to: "/vitet", label: "Sipas Viteve", icon: "vitet" },
-      { to: "/produktet", label: "Produktet", icon: "produktet" }
+      { to: "/produktet", label: "Produktet", icon: "produktet" },
+      { to: "/bleresit", label: "Blerësit/Shitësit", icon: "bleresit" }
     ]
   },
   {
@@ -18,8 +19,7 @@ export const NAV_GROUPS = [
     items: [
       { to: "/raportet/bilanci", label: "Bilanci", icon: "bilanci" },
       { to: "/raportet/faturat", label: "Faturat ditore", icon: "faturat" },
-      { to: "/raportet/gjendja", label: "Gjendja / Mbyllja", icon: "gjendja" },
-      { to: "/raportet/llogarite", label: "Llogaritë", icon: "llogarite" }
+      { to: "/raportet/gjendja", label: "Gjendja / Mbyllja", icon: "gjendja" }
     ]
   },
   {

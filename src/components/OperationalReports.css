@@ -257,11 +257,6 @@
   font-weight: 800;
 }
 
-.negative {
-  color: var(--dr-negative);
-  font-weight: 800;
-}
-
 .op-error {
   color: var(--dr-negative);
   font-weight: 700;

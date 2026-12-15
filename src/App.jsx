@@ -6,6 +6,7 @@ import Login from "./pages/Login.jsx";
 import Paneli from "./pages/Paneli.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Produktet from "./pages/Produktet.jsx";
+import Bleresit from "./pages/Bleresit.jsx";
 import Vitet from "./pages/Vitet.jsx";
 import DitorReport from "./components/DitorReport";
 import OperationalReports from "./components/OperationalReports";
@@ -27,16 +28,18 @@ export default function App() {
         <Route path="/regjistrimet" element={<Dashboard />} />
         <Route path="/vitet" element={<Vitet />} />
         <Route path="/produktet" element={<Produktet />} />
+        <Route path="/bleresit" element={<Bleresit />} />
         <Route path="/raportet/bilanci" element={<DitorReport />} />
         {/* A key each, so every report starts with its own dates */}
         <Route path="/raportet/faturat" element={<OperationalReports key="daily" view="daily" />} />
         <Route path="/raportet/gjendja" element={<OperationalReports key="stock" view="stock" />} />
-        <Route path="/raportet/llogarite" element={<OperationalReports key="ledger" view="ledger" />} />
         <Route path="/admin/kategoria" element={<KategoriaAdmin />} />
 
         {/* The old addresses, so bookmarks still work */}
         <Route path="/dashboard" element={<Navigate to="/regjistrimet" replace />} />
         <Route path="/ditor-report" element={<Navigate to="/raportet/bilanci" replace />} />
+        {/* Llogaritë became the Blerësit/Shitësit page */}
+        <Route path="/raportet/llogarite" element={<Navigate to="/bleresit" replace />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

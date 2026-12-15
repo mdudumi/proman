@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient";
+import { CATEGORY_IDS } from "./categoryIds";
 import { direction, fetchAllEntries, isTjeterEntry } from "./ditorEntries";
 import { sortRows } from "./sortRows";
 
@@ -74,6 +75,20 @@ export async function fetchParties(filters) {
   return (data || []).map(partyRow);
 }
 
+/**
+ * Every buyer/seller for the page's filter, by name, the inactive ones too (marked so): they can
+ * still have a balance, and their statement opens from the list.
+ */
+export async function fetchPartyOptions() {
+  const { data, error } = await supabase
+    .from("kategoria_list")
+    .select("id,name,is_active")
+    .eq("kategoria_id", CATEGORY_IDS.BLERESI_SHITESI)
+    .order("name");
+  if (error) throw error;
+  return (data || []).map(party => ({ id: party.id, name: party.is_active === false ? `${party.name} (joaktiv)` : party.name }));
+}
+
 /** The rows sorted by `sort` = { key, dir } (sortRows), by name without a key. */
 export const sortParties = (rows, sort) => sortRows(rows, sort, "bleresi");
 
@@ -98,6 +113,43 @@ export function partyTotals(rows) {
     perTePaguar: leke(sum(row => (row.gjendja > 0 ? row.gjendja : 0)))
   };
 }
+
+// A statement's columns, as on the page and in its exports. Tjetër entries have no kg and no
+// price per kg (null, shown as "—"); each entry's lekë go under Hyrje or Dalje, and Gjendja is the
+// balance after it.
+export const STATEMENT_COLUMNS = [
+  { key: "data", label: "Data", format: "date" },
+  { key: "kategoria", label: "Kategoria", format: "text" },
+  { key: "produkti", label: "Produkti", format: "text" },
+  { key: "monedha", label: "Monedha", format: "text" },
+  { key: "veprimi", label: "Veprimi", format: "text" },
+  { key: "sasia", label: "Sasia (kg)", format: "kg" },
+  { key: "kosto", label: "Kosto/kg", format: "money" },
+  { key: "hyrje", label: "Hyrje (lekë)", format: "money" },
+  { key: "dalje", label: "Dalje (lekë)", format: "money" },
+  { key: "gjendja", label: "Gjendja (lekë)", format: "money", signed: true }
+];
+
+/** A statement line's value for each of STATEMENT_COLUMNS. */
+export function statementValues(line) {
+  const { entry } = line;
+  return {
+    data: entry.data,
+    kategoria: entry.kategoria?.name ?? "",
+    produkti: entry.produkti?.name ?? "",
+    monedha: entry.monedha?.name ?? "",
+    veprimi: entry.veprimi ?? "",
+    sasia: line.tjeter ? null : number(entry.sasia),
+    kosto: line.tjeter || entry.kosto_per_njesi == null ? null : number(entry.kosto_per_njesi),
+    hyrje: line.hyrje,
+    dalje: line.dalje,
+    gjendja: line.gjendja
+  };
+}
+
+// What a balance means, in words: who still owes whom.
+export const owesText = balance =>
+  balance < 0 ? "Ju detyrohet ende" : balance > 0 ? "I detyroheni ende" : "Llogari e barazuar";
 
 /**
  * A party's statement: its entries in date order, each with its lekë under Hyrje or Dalje and
