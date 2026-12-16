@@ -2,9 +2,10 @@ import { supabase } from "./supabaseClient";
 import { fetchEntryTotals } from "./ditorEntries";
 
 // The Analizat tabs, added up by the database (supabase/migrations/20261028_analizat_functions.sql).
-// Faturat ditore can run to thousands of rows, so the app pages through it. Gjendja and Llogaritë
-// have a row per product or per buyer/seller, a few hundred at most, so they come whole.
-// `filters` is { from, to, kategoria_id, produkti_id, bleresi_id }, with "" for "all".
+// Faturat ditore can run to thousands of rows, so the app pages through it. Gjendja has a row per
+// product, a few hundred at most, so it comes whole. (Llogaritë became the Blerësit/Shitësit
+// page: src/lib/bleresit.js.)
+// `filters` is { from, to, kategoria_id, produkti_id }, with "" for "all".
 
 export const DAILY_PAGE_SIZE = 100;
 
@@ -112,21 +113,4 @@ export async function fetchStock(filters) {
       dalje: number(row.dalje_shuma)
     }))
     .sort((a, b) => a.kategoria.localeCompare(b.kategoria) || a.produkti.localeCompare(b.produkti));
-}
-
-/** Llogaritë: one row per buyer/seller, with Hyrje, Dalje and Detyrimi (Hyrje minus Dalje). */
-export async function fetchLedger(filters) {
-  const { data, error } = await supabase.rpc("rpc_analizat_ledger", {
-    p_from_date: filters.from || null,
-    p_to_date: filters.to || null,
-    p_bleresi_id: filters.bleresi_id || null
-  });
-  if (error) throw error;
-  return data.map(row => ({
-    bleresiId: row.bleresi_id,
-    bleresi: row.bleresi || "Pa blerës/shitës",
-    hyrje: number(row.hyrje),
-    dalje: number(row.dalje),
-    detyrim: number(row.detyrim)
-  }));
 }

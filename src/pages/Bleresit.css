@@ -1,0 +1,125 @@
+/* Blerësit/Shitësit: the list of parties and each one's statement. The tables borrow the entries
+   table's look (DitorTable.css), the sortable headers Produktet's, and the statement's figures
+   Paneli's cards; only what this page adds is here. */
+
+/* Nga, Në, the party and the reset button: four columns, not the entries table's eight */
+.dtFiltersGrid.blFilters{
+  grid-template-columns:repeat(4, minmax(160px, 1fr));
+}
+
+@media (max-width:720px){
+  .dtFiltersGrid.blFilters{
+    grid-template-columns:repeat(2, minmax(160px, 1fr));
+  }
+}
+
+/* what the balance's sign means, under the filters */
+.blNote{
+  margin:10px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* the count and the two sums above the list, spaced apart */
+.blSummary{
+  gap:6px 18px;
+}
+
+.blSummary strong{
+  font-variant-numeric:tabular-nums;
+}
+
+/* the list's and the statement's tables are narrower than the entries table */
+.dtTable.blTable{
+  min-width:980px;
+}
+
+.blTable thead th.num{
+  text-align:right;
+}
+
+/* The Totali row, under the column names instead of at the bottom (useHeadHeight): its cells
+   stick just below the header row, and a line sets them apart from the rows under them. The
+   row itself doesn't stick, unlike the entries table's totals at the bottom (.dtTotals). */
+.blTable tr.blTotals{
+  position:static;
+}
+
+.blTable tr.blTotals td{
+  position:sticky;
+  top:var(--bl-head-h, 37px);
+  z-index:2;
+  border-top:none;
+  border-bottom:1px solid rgba(110,168,255,.35);
+}
+
+/* a party's row opens its statement */
+.blRow{
+  cursor:pointer;
+}
+
+.blName{
+  padding:0;
+  border:0;
+  background:none;
+  color:#6ea8ff;
+  font:inherit;
+  font-weight:700;
+  text-align:left;
+  cursor:pointer;
+}
+
+.blName:hover{
+  text-decoration:underline;
+}
+
+.blName:focus-visible{
+  outline:2px solid #6ea8ff;
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+.blInactive{
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* the statement's heading: back to the list, the party's name and the period */
+.blHead{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin:4px 0 12px;
+}
+
+.dtResetBtn.blBack{
+  width:auto;
+  padding:0 14px;
+}
+
+.blTitle{
+  margin:0;
+  font-size:18px;
+  font-weight:900;
+}
+
+/* the balance carried in, first in the statement */
+.blOpening td{
+  font-style:italic;
+  color:var(--muted);
+}
+
+.blOpening td.num{
+  font-style:normal;
+}
+
+.blOpening td.neg,
+.blTable tbody td.neg{
+  color:#ff8a8a;
+}
+
+.blOpening td.pos,
+.blTable tbody td.pos{
+  color:#6ee7a0;
+}

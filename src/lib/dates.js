@@ -7,6 +7,12 @@ export const toIso = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-
 
 export const todayIso = () => toIso(new Date());
 
+// "2026-12-07" -> "07.12.2026", as the tables show dates
+export const formatDate = value => {
+  const [year, month, day] = String(value || "").split("-");
+  return year && month && day ? `${day}.${month}.${year}` : value;
+};
+
 // The periods the date filters offer as one-click buttons, each with its first and last day.
 // The week starts on Monday. `now` is there for tests.
 export function quickPeriods(now = new Date()) {
