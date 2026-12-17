@@ -21,6 +21,7 @@ import DatePicker from "./DatePicker";
 import ClearableSelect from "./ClearableSelect";
 import PeriodShortcuts from "./PeriodShortcuts";
 import DitorTotals from "./DitorTotals";
+import stickyRows from "../lib/stickyRows";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 import "./DitorTable.css";
 
@@ -338,17 +339,18 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
     if (selectAllRef.current) selectAllRef.current.indeterminate = pageSelected > 0 && !allOnPage;
   }, [pageSelected, allOnPage]);
 
-  // The totals appear at the bottom of the box when the first row is selected, over the last
-  // rows in view: if they now cover the row just clicked, scroll it back up above them.
+  // The totals appear at the top of the box, under the column names, when the first row is
+  // selected, over the first rows in view: if they now cover the row just clicked, scroll it
+  // back down below them.
   useLayoutEffect(() => {
     const id = toggledId.current;
     toggledId.current = null;
     const box = scrollRef.current;
     const row = id && box?.querySelector(`tr[data-id="${CSS.escape(id)}"]`);
-    const totals = box?.querySelector("tfoot");
+    const totals = box?.querySelector("tbody.dtTotals");
     if (!row || !totals) return;
-    const covered = row.getBoundingClientRect().bottom - totals.getBoundingClientRect().top;
-    if (covered > 0) box.scrollTop += covered;
+    const covered = totals.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
+    if (covered > 0) box.scrollTop -= covered;
   }, [selected]);
 
   function onRowClick(event, row) {
@@ -537,7 +539,7 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
 
       <RefreshBar active={loading && hasLoaded} />
       <div className="dtScroll" ref={scrollRef}>
-        <table className="dtTable">
+        <table className="dtTable" ref={stickyRows}>
           <thead>
             <tr>
               <th className="dtCheck">
@@ -563,6 +565,14 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               <th></th>
             </tr>
           </thead>
+
+          {/* The totals come first, under the column names: what the owner looks for. */}
+          <DitorTotals
+            filters={queryFilters}
+            reloadKey={`${refreshKey}.${changes}`}
+            showFilterTotals={hasFilters && !error && totalRows > 0}
+            selectedRows={selectedRows}
+          />
 
           <tbody className={loading && hasLoaded ? "is-refreshing" : undefined} aria-busy={loading}>
             {!hasLoaded && <SkeletonRows rows={10} columns={SKELETON_COLUMNS} rowHeight={ROW_HEIGHT} />}
@@ -637,13 +647,6 @@ export default function DitorTable({ refreshKey = 0, year, onFiltersChange }) {
               </tr>
             ))}
           </tbody>
-
-          <DitorTotals
-            filters={queryFilters}
-            reloadKey={`${refreshKey}.${changes}`}
-            showFilterTotals={hasFilters && !error && totalRows > 0}
-            selectedRows={selectedRows}
-          />
         </table>
       </div>
 

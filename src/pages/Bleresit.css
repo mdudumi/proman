@@ -38,21 +38,6 @@
   text-align:right;
 }
 
-/* The Totali row, under the column names instead of at the bottom (useHeadHeight): its cells
-   stick just below the header row, and a line sets them apart from the rows under them. The
-   row itself doesn't stick, unlike the entries table's totals at the bottom (.dtTotals). */
-.blTable tr.blTotals{
-  position:static;
-}
-
-.blTable tr.blTotals td{
-  position:sticky;
-  top:var(--bl-head-h, 37px);
-  z-index:2;
-  border-top:none;
-  border-bottom:1px solid rgba(110,168,255,.35);
-}
-
 /* a party's row opens its statement */
 .blRow{
   cursor:pointer;

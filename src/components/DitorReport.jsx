@@ -17,6 +17,7 @@ import DatePicker from "./DatePicker";
 import PeriodShortcuts from "./PeriodShortcuts";
 import ClearableSelect from "./ClearableSelect";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
+import stickyRows from "../lib/stickyRows";
 
 // Resolves once the browser has drawn the current screen, so a spinner shows before work that blocks it.
 // At most 100 ms: a hidden tab draws nothing, and the work shouldn't wait for it.
@@ -1026,7 +1027,7 @@ export default function DitorReport() {
 
           <RefreshBar active={refreshing} />
           <div className="dr-table-wrap ultra">
-            <table className="dr-table ultra">
+            <table className="dr-table ultra" ref={stickyRows}>
               <colgroup>
                 {visibleColumns.map(col => (
                   <col
@@ -1045,6 +1046,25 @@ export default function DitorReport() {
                   ))}
                 </tr>
               </thead>
+
+              {!error && rows.length > 0 && (
+                <tbody data-sticky className={`dr-totals${refreshing ? " is-refreshing" : ""}`}>
+                  <tr>
+                    {visibleColumns.map(col => (
+                      <td
+                        key={col.key}
+                        className={`${col.type === "number" ? "right" : "left"} ${
+                          col.type === "number" && isNegative(totals[col.key] ?? 0) ? "neg" : ""
+                        }`}
+                      >
+                        {col.key === "data"
+                          ? "TOTALI"
+                          : formatValue(col.key, totals[col.key])}
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              )}
 
               <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
                 {!hasLoaded && (
@@ -1122,25 +1142,6 @@ export default function DitorReport() {
                     </React.Fragment>
                   ))}
               </tbody>
-
-              {!error && rows.length > 0 && (
-                <tfoot className={refreshing ? "is-refreshing" : undefined}>
-                  <tr>
-                    {visibleColumns.map(col => (
-                      <td
-                        key={col.key}
-                        className={`${col.type === "number" ? "right" : "left"} ${
-                          col.type === "number" && isNegative(totals[col.key] ?? 0) ? "neg" : ""
-                        }`}
-                      >
-                        {col.key === "data"
-                          ? "TOTALI"
-                          : formatValue(col.key, totals[col.key])}
-                      </td>
-                    ))}
-                  </tr>
-                </tfoot>
-              )}
             </table>
           </div>
         </div>

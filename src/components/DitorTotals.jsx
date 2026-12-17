@@ -49,7 +49,7 @@ function TotalsRow({ line, oneProduct, hints }) {
 }
 
 /**
- * Totals rows under the dashboard table: Hyrje and Dalje, or only the action the Veprimi filter
+ * Totals rows at the top of the dashboard table, under the column names: Hyrje and Dalje, or only the action the Veprimi filter
  * picks, and their difference; with one Blerësi/Shitësi, each total's Tjetër part and the
  * balance with that party (totalsLines).
  * While rows are selected (`selectedRows`), the lines add up only those. Otherwise, while
@@ -80,11 +80,11 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
     const oneProduct = Boolean(lineFilters.produkti_id);
     const lines = totalsLines(entryTotals(selectedRows), lineFilters, { selected: true });
     return (
-      <tfoot className="dtTotals">
+      <tbody data-sticky className="dtTotals">
         {lines.map(line => (
           <TotalsRow key={line.key} line={line} oneProduct={oneProduct} hints={SELECTION_HINTS} />
         ))}
-      </tfoot>
+      </tbody>
     );
   }
 
@@ -96,7 +96,7 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
   // Nothing to show yet: placeholders shaped like the totals rows.
   if (!result || (result.error && stale)) {
     return (
-      <tfoot className="dtTotals" aria-busy="true">
+      <tbody data-sticky className="dtTotals" aria-busy="true">
         {totalsLines(entryTotals([]), filters).map((line, i) => (
           <tr key={line.key}>
             <td colSpan={LABEL_COLUMNS}>
@@ -109,13 +109,13 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
             <td />
           </tr>
         ))}
-      </tfoot>
+      </tbody>
     );
   }
 
   if (result.error) {
     return (
-      <tfoot className="dtTotals">
+      <tbody data-sticky className="dtTotals">
         <tr>
           <td colSpan={ALL_COLUMNS} className="dtTotalsNote dtError">
             Totalet nuk u llogaritën: {result.error}
@@ -124,16 +124,16 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
             </button>
           </td>
         </tr>
-      </tfoot>
+      </tbody>
     );
   }
 
   // The lines follow the filters the totals were worked out for, so stale ones stay consistent.
   return (
-    <tfoot className={`dtTotals${stale ? " is-stale" : ""}`}>
+    <tbody data-sticky className={`dtTotals${stale ? " is-stale" : ""}`}>
       {totalsLines(result.totals, result.filters).map(line => (
         <TotalsRow key={line.key} line={line} oneProduct={Boolean(result.filters.produkti_id)} hints={FILTER_HINTS} />
       ))}
-    </tfoot>
+    </tbody>
   );
 }

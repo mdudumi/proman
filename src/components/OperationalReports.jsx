@@ -9,6 +9,7 @@ import DatePicker from "./DatePicker";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "./Loading";
 import { TABLE_MARGIN, contentBox, drawContinuationBand, drawFooter, drawTitleBand } from "../lib/pdfPage";
 import { plus } from "../lib/format";
+import stickyRows from "../lib/stickyRows";
 import "./reports.css";
 import "./OperationalReports.css";
 
@@ -211,10 +212,10 @@ export default function OperationalReports({ view }) {
       {view === "daily" && <div className="op-pager">{loading ? <Skeleton width={300} height={14} /> : <span>Rreshtat <b>{dailyCount ? count((page - 1) * DAILY_PAGE_SIZE + 1) : 0}–{count(Math.min(page * DAILY_PAGE_SIZE, dailyCount))}</b> nga <b>{count(dailyCount)}</b>. TOTALI përfshin të gjitha.</span>}<div><button onClick={() => setPage(1)} disabled={page === 1}>«</button><button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>‹</button><span>Faqja {page} / {loading ? <Skeleton width={16} /> : pages}</span><button onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages}>›</button><button onClick={() => setPage(pages)} disabled={page >= pages}>»</button></div></div>}
       <RefreshBar active={refreshing} />
       <div className={`op-table-wrap${refreshing ? " is-refreshing" : ""}`}>
-      <table className="op-table"><thead><tr>{COLUMNS[view].map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
+      <table className="op-table" ref={stickyRows}><thead><tr>{COLUMNS[view].map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
       {loading && <tbody aria-busy="true"><SkeletonRows rows={SKELETON_ROWS} columns={COLUMNS[view].map(([, kind]) => kind)} rowHeight={ROW_HEIGHT} /></tbody>}
-      {!loading && view === "daily" && <><tbody>{daily.map(row => <tr key={`${row.data}-${row.produkti}`}><td>{dateLabel(row.data)}</td><td>{row.kategoria}</td><td>{row.produkti}</td><td>{qty(row, row.hyrjeSasi)}</td><td>{unitCost(row, row.hyrjeVlere, row.hyrjeSasi)}</td><td>{money(row.hyrjeVlere)}</td><td>{qty(row, row.daljeSasi)}</td><td>{unitCost(row, row.daljeVlere, row.daljeSasi)}</td><td>{moneyIn(row.daljeVlere)}</td></tr>)}</tbody><tfoot><tr><td>TOTALI</td><td></td><td></td><td>{money(dailySummary.hyrjeSasi)}</td><td>{money(dailyKostoHyrje)}</td><td>{money(dailySummary.hyrjeVlere)}</td><td>{money(dailySummary.daljeSasi)}</td><td>{money(dailyKostoDalje)}</td><td>{moneyIn(dailySummary.daljeVlere)}</td></tr></tfoot></>}
-      {!loading && view === "stock" && <><tbody>{stock.map(row => <tr key={row.produktiId}><td>{row.kategoria}</td><td>{row.produkti}</td><td>{money(row.hyrje)}</td><td>{moneyIn(row.dalje)}</td><td>{qty(row, row.sasi)}</td><td>{unitCost(row, row.vlere, row.sasi)}</td><td>{money(row.vlere)}</td></tr>)}</tbody><tfoot><tr><td>TOTALI</td><td></td><td>{money(stockSummary.hyrje)}</td><td>{moneyIn(stockSummary.dalje)}</td><td>{money(stockSummary.sasi)}</td><td>{money(stockKosto)}</td><td>{money(stockSummary.vlere)}</td></tr></tfoot></>}
+      {!loading && view === "daily" && <><tbody data-sticky className="op-totals"><tr><td>TOTALI</td><td></td><td></td><td>{money(dailySummary.hyrjeSasi)}</td><td>{money(dailyKostoHyrje)}</td><td>{money(dailySummary.hyrjeVlere)}</td><td>{money(dailySummary.daljeSasi)}</td><td>{money(dailyKostoDalje)}</td><td>{moneyIn(dailySummary.daljeVlere)}</td></tr></tbody><tbody>{daily.map(row => <tr key={`${row.data}-${row.produkti}`}><td>{dateLabel(row.data)}</td><td>{row.kategoria}</td><td>{row.produkti}</td><td>{qty(row, row.hyrjeSasi)}</td><td>{unitCost(row, row.hyrjeVlere, row.hyrjeSasi)}</td><td>{money(row.hyrjeVlere)}</td><td>{qty(row, row.daljeSasi)}</td><td>{unitCost(row, row.daljeVlere, row.daljeSasi)}</td><td>{moneyIn(row.daljeVlere)}</td></tr>)}</tbody></>}
+      {!loading && view === "stock" && <><tbody data-sticky className="op-totals"><tr><td>TOTALI</td><td></td><td>{money(stockSummary.hyrje)}</td><td>{moneyIn(stockSummary.dalje)}</td><td>{money(stockSummary.sasi)}</td><td>{money(stockKosto)}</td><td>{money(stockSummary.vlere)}</td></tr></tbody><tbody>{stock.map(row => <tr key={row.produktiId}><td>{row.kategoria}</td><td>{row.produkti}</td><td>{money(row.hyrje)}</td><td>{moneyIn(row.dalje)}</td><td>{qty(row, row.sasi)}</td><td>{unitCost(row, row.vlere, row.sasi)}</td><td>{money(row.vlere)}</td></tr>)}</tbody></>}
       </table>
     </div></>}
   </section></div>;

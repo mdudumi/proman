@@ -239,15 +239,13 @@
   background:rgba(255,255,255,.14);
 }
 
-/* Totals rows for the filtered results: they stay in view at the bottom while the rows scroll */
-.dtTotals{
-  position:sticky;
-  bottom:0;
-  z-index:2;
-}
-
+/* Totals rows for the filtered results: at the top, under the column names, and they stay there
+   while the rows scroll (stickyRows gives each row its --sticky-top) */
 /* As large as the rows' numbers, so the totals are as easy to read as what they add up */
 .dtTotals td{
+  position:sticky;
+  top:var(--sticky-top, 0px);
+  z-index:2;
   padding:8px 12px;
   border-top:1px solid rgba(110,168,255,.35);
   /* a blue tint over the page colour, solid so the rows don't show through */
@@ -255,6 +253,11 @@
   font-size:var(--num-font-size);
   font-weight:700;
   white-space:nowrap;
+}
+
+/* a line between the totals and the rows under them */
+.dtTotals tr:last-child td{
+  border-bottom:1px solid rgba(110,168,255,.35);
 }
 
 /* the numbers are right-aligned, so left padding would only add width */

@@ -251,8 +251,13 @@
   background: var(--dr-row-hover);
 }
 
-.op-table tfoot td {
-  border-top: 1px solid var(--dr-total-line);
+/* TOTALI: at the top, under the column names, and it stays there while the rows scroll
+   (stickyRows gives the row its --sticky-top) */
+.op-totals td {
+  position: sticky;
+  top: var(--sticky-top, 0px);
+  z-index: 1;
+  border-bottom: 1px solid var(--dr-total-line);
   background: var(--dr-total);
   font-weight: 800;
 }
@@ -299,7 +304,8 @@
     overflow: visible;
   }
 
-  .op-table th {
+  .op-table th,
+  .op-totals td {
     position: static;
   }
 

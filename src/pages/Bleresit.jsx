@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   BALANCE_NOTE,
@@ -16,6 +16,7 @@ import { exportPartiesExcel, exportPartiesPdf, exportStatementExcel, exportState
 import { formatDate } from "../lib/dates";
 import { formatKg, formatMoney, plus } from "../lib/format";
 import { nextSort } from "../lib/sortRows";
+import stickyRows from "../lib/stickyRows";
 import useFetched from "../lib/useFetched";
 import useEntriesVersion from "../layout/useEntriesVersion";
 import DatePicker from "../components/DatePicker";
@@ -107,32 +108,17 @@ function LoadError({ colSpan, error, retry }) {
   );
 }
 
-// The Totali row goes under the column names, not at the bottom: it's what the owner looks for
-// first. It sticks just below the header row while the rows scroll, so this keeps that row's
-// height in --bl-head-h on the table (Bleresit.css). Give the ref to the header row.
-function useHeadHeight() {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const row = ref.current;
-    const table = row?.closest("table");
-    if (!table) return undefined;
-    const update = () => table.style.setProperty("--bl-head-h", `${row.offsetHeight}px`);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
-
-/** The Totali row, the second row of the header; grey while new totals are on their way. */
-const TotalsRow = ({ stale, children }) => <tr className={`dtTotals blTotals${stale ? " is-stale" : ""}`}>{children}</tr>;
+/** The Totali row, at the top of a table under the column names (stickyRows); grey while new totals are on their way. */
+const TotalsRow = ({ stale, children }) => (
+  <tbody data-sticky className={`dtTotals${stale ? " is-stale" : ""}`}>
+    <tr>{children}</tr>
+  </tbody>
+);
 
 /** Every party with its period and balance, sortable; clicking one opens its statement. */
 function PartyList({ dates, reloadKey, onOpen }) {
   const [sort, setSort] = useState({ key: null, dir: "asc" });
   const [exporting, runExport] = useExport();
-  const headRef = useHeadHeight();
   const parties = useFetched(fetchParties, dates, { reloadKey });
   const { error, loading, refreshing } = status(parties);
 
@@ -167,9 +153,9 @@ function PartyList({ dates, reloadKey, onOpen }) {
 
       <RefreshBar active={refreshing} />
       <div className="dtScroll">
-        <table className="dtTable blTable">
+        <table className="dtTable blTable" ref={stickyRows}>
           <thead>
-            <tr ref={headRef}>
+            <tr>
               {PARTY_COLUMNS.map(column => (
                 <th
                   key={column.key}
@@ -186,16 +172,17 @@ function PartyList({ dates, reloadKey, onOpen }) {
                 </th>
               ))}
             </tr>
-            {!loading && !error && rows.length > 0 && (
-              <TotalsRow stale={refreshing}>
-                {PARTY_COLUMNS.map(column => (
-                  <td key={column.key} className={cellClass(column, totals[column.key])}>
-                    {column.key === "bleresi" ? `Totali (${count(totals.count)} blerës/shitës)` : show(column, totals[column.key])}
-                  </td>
-                ))}
-              </TotalsRow>
-            )}
           </thead>
+
+          {!loading && !error && rows.length > 0 && (
+            <TotalsRow stale={refreshing}>
+              {PARTY_COLUMNS.map(column => (
+                <td key={column.key} className={cellClass(column, totals[column.key])}>
+                  {column.key === "bleresi" ? `Totali (${count(totals.count)} blerës/shitës)` : show(column, totals[column.key])}
+                </td>
+              ))}
+            </TotalsRow>
+          )}
 
           <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
             {loading && (
@@ -271,7 +258,6 @@ function Statement({ party, partyName, namesLoading, dates, reloadKey, onBack })
   const page = paging.key === pageKey ? paging.page : 1;
   const setPage = next => setPaging({ key: pageKey, page: next });
 
-  const headRef = useHeadHeight();
   const source = useFetched(fetchStatement, params, { reloadKey });
   const { error, loading, refreshing } = status(source);
   const data = source.data;
@@ -345,24 +331,26 @@ function Statement({ party, partyName, namesLoading, dates, reloadKey, onBack })
 
       <RefreshBar active={refreshing} />
       <div className="dtScroll">
-        <table className="dtTable blTable">
+        <table className="dtTable blTable" ref={stickyRows}>
           <thead>
-            <tr ref={headRef}>
+            <tr>
               {STATEMENT_COLUMNS.map(column => (
                 <th key={column.key} className={column.format === "text" || column.format === "date" ? undefined : "num"} title={column.key === "gjendja" ? BALANCE_NOTE : undefined}>
                   {column.label}
                 </th>
               ))}
             </tr>
-            {ready && lines.length > 0 && (
-              <TotalsRow stale={refreshing}>
-                <td colSpan={labelSpan}>Totali ({count(totals.count)} {totals.count === 1 ? "regjistrim" : "regjistrime"})</td>
-                <td className="num">{formatMoney(totals.hyrje)}</td>
-                <td className="num">{formatMoney(totals.dalje)}</td>
-                <td className={cellClass(balanceColumn, totals.closing)}>{show(balanceColumn, totals.closing)}</td>
-              </TotalsRow>
-            )}
           </thead>
+
+          {ready && lines.length > 0 && (
+            <TotalsRow stale={refreshing}>
+              <td colSpan={labelSpan}>Totali ({count(totals.count)} {totals.count === 1 ? "regjistrim" : "regjistrime"})</td>
+              <td className="num">{formatMoney(totals.hyrje)}</td>
+              <td className="num">{formatMoney(totals.dalje)}</td>
+              <td className={cellClass(balanceColumn, totals.closing)}>{show(balanceColumn, totals.closing)}</td>
+            </TotalsRow>
+          )}
+
           <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
             {loading && (
               <SkeletonRows rows={8} columns={STATEMENT_COLUMNS.map(c => (c.format === "text" ? "text" : c.format === "date" ? "date" : "num"))} rowHeight={ROW_HEIGHT} />

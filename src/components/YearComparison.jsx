@@ -3,6 +3,7 @@ import { direction, entryTotals, fetchYearTotals, VEPRIME } from "../lib/ditorEn
 import { formatMoney, plus, withKg, withLeke } from "../lib/format";
 import useFetched from "../lib/useFetched";
 import { RefreshBar, SkeletonRows } from "./Loading";
+import stickyRows from "../lib/stickyRows";
 import "./DitorTable.css";
 
 // A real row is this tall, and the placeholder rows for the first load match it.
@@ -96,7 +97,7 @@ export default function YearComparison({ filters, onPickYear, reloadKey }) {
 
       <RefreshBar active={refreshing} />
       <div className="dtScroll">
-        <table className="dtTable">
+        <table className="dtTable" ref={stickyRows}>
           <thead>
             <tr>
               <th>Viti</th>
@@ -105,6 +106,22 @@ export default function YearComparison({ filters, onPickYear, reloadKey }) {
               ))}
             </tr>
           </thead>
+
+          {!loading && !loadError && rows.length > 0 && (
+            <tbody data-sticky className={`dtTotals${refreshing ? " is-stale" : ""}`}>
+              <tr>
+                <td>Totali ({years(rows.length)})</td>
+                {columns.map(column => {
+                  const cell = column.cell(totals, true);
+                  return (
+                    <td key={column.key} className={["num", cell.tone].filter(Boolean).join(" ")}>
+                      {cell.content}
+                    </td>
+                  );
+                })}
+              </tr>
+            </tbody>
+          )}
 
           <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
             {loading && (
@@ -149,22 +166,6 @@ export default function YearComparison({ filters, onPickYear, reloadKey }) {
               </tr>
             ))}
           </tbody>
-
-          {!loading && !loadError && rows.length > 0 && (
-            <tfoot className={`dtTotals${refreshing ? " is-stale" : ""}`}>
-              <tr>
-                <td>Totali ({years(rows.length)})</td>
-                {columns.map(column => {
-                  const cell = column.cell(totals, true);
-                  return (
-                    <td key={column.key} className={["num", cell.tone].filter(Boolean).join(" ")}>
-                      {cell.content}
-                    </td>
-                  );
-                })}
-              </tr>
-            </tfoot>
-          )}
         </table>
       </div>
     </div>
