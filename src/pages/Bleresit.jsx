@@ -17,12 +17,14 @@ import { formatDate } from "../lib/dates";
 import { formatKg, formatMoney, plus } from "../lib/format";
 import { nextSort } from "../lib/sortRows";
 import stickyRows from "../lib/stickyRows";
-import useFetched from "../lib/useFetched";
+import useExport from "../lib/useExport";
+import useFetched, { fetchStatus as status } from "../lib/useFetched";
 import useEntriesVersion from "../layout/useEntriesVersion";
 import DatePicker from "../components/DatePicker";
+import ExportButtons from "../components/ExportButtons";
 import PeriodShortcuts from "../components/PeriodShortcuts";
 import SearchSelect from "../components/SearchSelect";
-import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "../components/Loading";
+import { RefreshBar, Skeleton, SkeletonRows } from "../components/Loading";
 import "../components/DitorTable.css";
 import "./Dashboard.css";
 import "./Produktet.css";
@@ -57,43 +59,6 @@ const cellClass = (column, value) =>
 const periodText = dates =>
   `${dates.fromDate ? formatDate(dates.fromDate) : "Fillimi"} – ${dates.toDate ? formatDate(dates.toDate) : "Sot"}`;
 const fileDates = dates => `${dates.fromDate || "fillimi"}_${dates.toDate || "sot"}`;
-
-// The rows of a request as useFetched gives them: loading until its first answer, an error, or
-// stale (dimmed) while a newer answer loads.
-function status(source) {
-  const error = source.error && !source.stale ? source.error : "";
-  const loading = !error && (!source.loaded || Boolean(source.error));
-  return { error, loading, refreshing: !loading && !error && source.stale };
-}
-
-function useExport() {
-  // Which export is being prepared, "excel" or "pdf", or "" when none is.
-  const [exporting, setExporting] = useState("");
-  async function run(kind, work) {
-    setExporting(kind);
-    try {
-      await work();
-    } catch (err) {
-      console.error(err);
-      alert(`Eksporti nuk u krye: ${err.message || err}`);
-    } finally {
-      setExporting("");
-    }
-  }
-  return [exporting, run];
-}
-
-function ExportButtons({ exporting, disabled, onExport }) {
-  return (
-    <div className="dtExportActions">
-      {[["excel", "Eksporto Excel"], ["pdf", "Eksporto PDF"]].map(([kind, label]) => (
-        <button className="dtExportBtn" key={kind} onClick={() => onExport(kind)} disabled={disabled || Boolean(exporting)}>
-          {exporting === kind ? <><Spinner />Duke përgatitur…</> : label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function LoadError({ colSpan, error, retry }) {
   return (

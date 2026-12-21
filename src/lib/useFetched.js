@@ -37,3 +37,11 @@ export default function useFetched(fetcher, params, { reloadKey = 0, skip = fals
     retry: () => setRetries(n => n + 1)
   };
 }
+
+// An answer as a page shows it: loading until the first one, an error, or refreshing (dimmed)
+// while a newer answer loads.
+export function fetchStatus(source) {
+  const error = source.error && !source.stale ? source.error : "";
+  const loading = !error && (!source.loaded || Boolean(source.error));
+  return { error, loading, refreshing: !loading && !error && source.stale };
+}

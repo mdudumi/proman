@@ -1,0 +1,327 @@
+/* Lekët që kam për të dhënë: the owner's supplier notebook. The tables borrow the entries table's
+   look (DitorTable.css), the cards Paneli's and the form the entry form's (DitorForm.css); only
+   what this page adds is here. It's used on a phone while travelling, so narrow screens get
+   bigger buttons and the rows as blocks instead of a table to scroll sideways. */
+
+/* what the page is, and the two buttons that add a note */
+.ptdTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-bottom:10px;
+}
+
+.ptdIntro{
+  margin:0;
+  max-width:640px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.45;
+}
+
+.ptdAdd{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.ptdAddBtn{
+  min-width:150px;
+  padding:0 18px;
+}
+
+/* Furnitori, Udhëtimi, Monedha, Nga, Në and the reset button */
+.dtFiltersGrid.ptdFilters{
+  grid-template-columns:repeat(6, minmax(140px, 1fr));
+}
+
+/* one card per currency the notes have */
+.pnCards.ptdCards{
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  margin-top:12px;
+}
+
+.pnCards.is-refreshing{
+  opacity:.6;
+}
+
+.ptdHeading{
+  margin:16px 0 8px;
+  font-size:14px;
+  font-weight:900;
+}
+
+/* fewer columns than the entries table, so they needn't be as wide before they scroll */
+.dtTable.ptdTable{
+  min-width:640px;
+}
+
+.dtTable.ptdTable--notes{
+  min-width:1000px;
+}
+
+.ptdTable thead th.num{
+  text-align:right;
+}
+
+.dtScroll.ptdScroll--short{
+  max-height:45vh;
+}
+
+.ptdTable tbody td.neg{
+  color:#ff8a8a;
+}
+
+.ptdTable tbody td.pos{
+  color:#6ee7a0;
+}
+
+/* the description wraps instead of stretching the table */
+.ptdTable tbody td.ptdText{
+  min-width:180px;
+  max-width:340px;
+  white-space:normal;
+}
+
+/* a supplier's row shows only its notes; the chosen one is marked */
+.ptdRow{
+  cursor:pointer;
+}
+
+.ptdTable tbody tr.ptdRow.is-selected td{
+  background:rgba(110,168,255,.16);
+}
+
+.ptdTable tbody tr.ptdRow.is-selected td:first-child{
+  box-shadow:inset 3px 0 0 #6ea8ff;
+}
+
+/* THE FORM */
+.modal.ptdModal{
+  width:640px;
+}
+
+.ptdForm .form-grid textarea{
+  display:block;
+  width:100%;
+  min-height:76px;
+  padding:10px 12px;
+  box-sizing:border-box;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(0,0,0,.18);
+  color:var(--text);
+  font:inherit;
+  resize:vertical;
+  outline:none;
+}
+
+.ptdForm .form-grid textarea:focus{
+  border-color:rgba(110,168,255,.55);
+  box-shadow:0 0 0 4px rgba(110,168,255,.12);
+}
+
+/* Lloji, Monedha and Mënyra: a row of buttons, the chosen one blue */
+.ptdToggle{
+  display:flex;
+  gap:6px;
+}
+
+.ptdToggle button{
+  flex:1;
+  height:40px;
+  padding:0 10px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(0,0,0,.18);
+  color:var(--text);
+  font-weight:800;
+  cursor:pointer;
+}
+
+.ptdToggle button:hover{
+  background:rgba(255,255,255,.08);
+}
+
+.ptdToggle button[aria-pressed="true"]{
+  border-color:rgba(110,168,255,.65);
+  background:rgba(110,168,255,.24);
+}
+
+/* a debt adds to what is owed: red when chosen */
+.ptdToggle button[data-value="detyrim"][aria-pressed="true"]{
+  border-color:rgba(255,138,138,.6);
+  background:rgba(239,68,68,.22);
+}
+
+.ptdToggle button:focus-visible{
+  outline:2px solid #6ea8ff;
+  outline-offset:2px;
+}
+
+.ptdHint{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* the note wasn't saved: what was typed stays */
+.form-warning.ptdSaveError{
+  border-color:rgba(255,138,138,.45);
+  background:rgba(127,29,29,.18);
+  color:#ff8a8a;
+}
+
+.ptdSaveError small{
+  display:block;
+  margin-top:4px;
+  color:var(--muted);
+}
+
+@media (max-width:1100px){
+  .dtFiltersGrid.ptdFilters{
+    grid-template-columns:repeat(3, minmax(140px, 1fr));
+  }
+}
+
+/* PHONES */
+@media (max-width:720px){
+  .ptdTop{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .ptdAdd{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+
+  .ptdAddBtn{
+    min-width:0;
+    height:46px;
+  }
+
+  .dtFiltersGrid.ptdFilters{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+  }
+
+  /* the page scrolls, not a box inside it */
+  .dtScroll.ptdScroll{
+    max-height:none;
+    overflow:visible;
+  }
+
+  /* each row a block: the column's name on the left, its value on the right */
+  .dtTable.ptdTable{
+    min-width:0;
+  }
+
+  .ptdTable thead{
+    display:none;
+  }
+
+  .ptdTable,
+  .ptdTable tbody,
+  .ptdTable tr{
+    display:block;
+  }
+
+  .ptdTable tr{
+    padding:8px 12px;
+    border-bottom:1px solid rgba(148,163,184,.12);
+  }
+
+  .ptdTable tbody td,
+  .ptdTable .dtTotals td{
+    position:static;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    max-width:none;
+    padding:3px 0;
+    border:0;
+    background:none;
+    text-align:right;
+    white-space:normal;
+  }
+
+  .ptdTable td[data-label]::before{
+    content:attr(data-label);
+    flex:none;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:700;
+    text-align:left;
+  }
+
+  .ptdTable .dtTotals tr{
+    background:rgba(110,168,255,.12);
+  }
+
+  .ptdTable td.ptdNoCell{
+    display:none;
+  }
+
+  .ptdTable td.actions{
+    justify-content:flex-end;
+    padding-top:6px;
+  }
+
+  .ptdTable td.actions button{
+    width:44px;
+    height:40px;
+  }
+
+  .ptdTable tbody td.dtEmpty{
+    display:block;
+    text-align:center;
+  }
+
+  .ptdTable tbody tr.ptdRow.is-selected td{
+    background:none;
+  }
+
+  .ptdTable tbody tr.ptdRow.is-selected{
+    background:rgba(110,168,255,.16);
+    box-shadow:inset 3px 0 0 #6ea8ff;
+  }
+
+  .ptdTable tbody tr.ptdRow.is-selected td:first-child{
+    box-shadow:none;
+  }
+
+  /* the form: bigger fields, and text at 16px so phones don't zoom in on it */
+  .ptdForm .form-grid input,
+  .ptdForm .form-grid textarea,
+  .ptdToggle button{
+    font-size:16px;
+  }
+
+  .ptdForm .form-grid input,
+  .ptdToggle button{
+    height:46px;
+  }
+}
+
+/* the form fills a phone's screen */
+@media (max-width:560px){
+  .modal.ptdModal{
+    width:100%;
+    max-width:100%;
+    height:100%;
+    max-height:100%;
+    border:0;
+    border-radius:0;
+  }
+
+  .modal.ptdModal .modal-body{
+    padding:12px;
+  }
+
+  .ptdAdd{
+    grid-template-columns:1fr;
+  }
+}

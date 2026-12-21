@@ -6,7 +6,7 @@ import { Spinner } from "../components/Loading";
 import Modal from "../components/Modal";
 import DitorForm from "../components/DitorForm";
 import Icon from "./icons";
-import { NAV_GROUPS, pageTitle } from "./navigation";
+import { navGroupsFor, pageTitle } from "./navigation";
 import "./AppLayout.css";
 
 // Up to this width the sidebar is a drawer over the page; AppLayout.css uses the same width.
@@ -41,7 +41,7 @@ function startsAsRail() {
 export default function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { user } = useAuth();
+  const { user, isOwner } = useAuth();
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow);
 
   const [rail, setRail] = useState(startsAsRail);
@@ -108,7 +108,7 @@ export default function AppLayout() {
         </Link>
 
         <nav className="app-sidenav">
-          {NAV_GROUPS.map((group, i) => (
+          {navGroupsFor(isOwner).map((group, i) => (
             <div className="app-navgroup" key={group.label ?? i}>
               {group.label && <div className="app-navgroup-label">{group.label}</div>}
               {group.items.map(item => (
