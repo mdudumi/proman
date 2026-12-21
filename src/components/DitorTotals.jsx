@@ -12,7 +12,7 @@ const TJETER_HINT = "Pa regjistrimet Tjetër: ato janë lëvizje parash, jo kg";
 // The line under a total with its Tjetër part, shown with one Blerësi/Shitësi.
 const SHARE_HINT = "Tjetër: lëvizje parash (pagesa, TVSH, rakordime), pa kg dhe pa kosto për kg";
 // The balance with one Blerësi/Shitësi (totalsLines): what its sign means.
-const BALANCE_HINT = "Minus: blerësi/shitësi ju detyrohet ende. Plus: ju i detyroheni ende atij.";
+const BALANCE_HINT = "Plus: blerësi/shitësi ju detyrohet ende. Minus: ju i detyroheni ende atij.";
 // Across products the totals have no cost per kg, and the difference line no kg (totalsLines).
 const FILTER_HINTS = {
   average: "Kosto për kg shfaqet vetëm kur zgjidhet një produkt",
@@ -49,7 +49,7 @@ function TotalsRow({ line, oneProduct, hints }) {
 }
 
 /**
- * Totals rows under the dashboard table: Hyrje and Dalje, or only the action the Veprimi filter
+ * Totals rows at the top of the dashboard table, under the column names: Hyrje and Dalje, or only the action the Veprimi filter
  * picks, and their difference; with one Blerësi/Shitësi, each total's Tjetër part and the
  * balance with that party (totalsLines).
  * While rows are selected (`selectedRows`), the lines add up only those. Otherwise, while
@@ -80,11 +80,11 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
     const oneProduct = Boolean(lineFilters.produkti_id);
     const lines = totalsLines(entryTotals(selectedRows), lineFilters, { selected: true });
     return (
-      <tfoot className="dtTotals">
+      <tbody data-sticky className="dtTotals">
         {lines.map(line => (
           <TotalsRow key={line.key} line={line} oneProduct={oneProduct} hints={SELECTION_HINTS} />
         ))}
-      </tfoot>
+      </tbody>
     );
   }
 
@@ -96,7 +96,7 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
   // Nothing to show yet: placeholders shaped like the totals rows.
   if (!result || (result.error && stale)) {
     return (
-      <tfoot className="dtTotals" aria-busy="true">
+      <tbody data-sticky className="dtTotals" aria-busy="true">
         {totalsLines(entryTotals([]), filters).map((line, i) => (
           <tr key={line.key}>
             <td colSpan={LABEL_COLUMNS}>
@@ -109,13 +109,13 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
             <td />
           </tr>
         ))}
-      </tfoot>
+      </tbody>
     );
   }
 
   if (result.error) {
     return (
-      <tfoot className="dtTotals">
+      <tbody data-sticky className="dtTotals">
         <tr>
           <td colSpan={ALL_COLUMNS} className="dtTotalsNote dtError">
             Totalet nuk u llogaritën: {result.error}
@@ -124,16 +124,16 @@ export default function DitorTotals({ filters, reloadKey, showFilterTotals, sele
             </button>
           </td>
         </tr>
-      </tfoot>
+      </tbody>
     );
   }
 
   // The lines follow the filters the totals were worked out for, so stale ones stay consistent.
   return (
-    <tfoot className={`dtTotals${stale ? " is-stale" : ""}`}>
+    <tbody data-sticky className={`dtTotals${stale ? " is-stale" : ""}`}>
       {totalsLines(result.totals, result.filters).map(line => (
         <TotalsRow key={line.key} line={line} oneProduct={Boolean(result.filters.produkti_id)} hints={FILTER_HINTS} />
       ))}
-    </tfoot>
+    </tbody>
   );
 }

@@ -49,9 +49,12 @@ export function AuthProvider({ children }) {
 
     let mounted = true;
 
+    // Every column, not a list: pronari (the owner, who alone sees "Lekët që kam për të dhënë")
+    // comes with a migration, and naming a column the database doesn't have yet would stop
+    // everyone from logging in.
     supabase
       .from("proman_users")
-      .select("user_id, email, role, is_active")
+      .select("*")
       .eq("user_id", userId)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -87,6 +90,8 @@ export function AuthProvider({ children }) {
   const current = userId && profileResult?.userId === userId ? profileResult : null;
   const profile = current?.profile ?? null;
   const profileStatus = current?.status ?? "loading";
+  // The owner's pages (navigation.js, `owner`) are for proman_users.pronari only.
+  const isOwner = profile?.pronari === true;
 
   const value = useMemo(
     () => ({
@@ -94,9 +99,10 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       profile,
       profileStatus,
+      isOwner,
       loading,
     }),
-    [session, profile, profileStatus, loading]
+    [session, profile, profileStatus, isOwner, loading]
   );
 
   return (

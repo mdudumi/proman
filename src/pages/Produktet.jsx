@@ -11,6 +11,7 @@ import DatePicker from "../components/DatePicker";
 import PeriodShortcuts from "../components/PeriodShortcuts";
 import SearchSelect from "../components/SearchSelect";
 import { RefreshBar, Skeleton, SkeletonRows, Spinner } from "../components/Loading";
+import stickyRows from "../lib/stickyRows";
 import "../components/DitorTable.css";
 import "./Dashboard.css";
 import "./Produktet.css";
@@ -285,7 +286,7 @@ export default function Produktet() {
 
             <RefreshBar active={refreshing} />
             <div className="dtScroll">
-              <table className={`dtTable${sharedView ? " pdShared" : ""}`}>
+              <table className={`dtTable${sharedView ? " pdShared" : ""}`} ref={stickyRows}>
                 <thead>
                   <tr>
                     {columns.map(column => (
@@ -304,6 +305,16 @@ export default function Produktet() {
                     ))}
                   </tr>
                 </thead>
+
+                {!loading && !loadError && rows.length > 0 && (
+                  <tbody data-sticky className={`dtTotals${refreshing ? " is-stale" : ""}`}>
+                    <tr>
+                      {columns.map(column => (
+                        <Cell key={column.key} column={column} cell={TOTAL_CELLS[column.key](totals)} />
+                      ))}
+                    </tr>
+                  </tbody>
+                )}
 
                 <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
                   {loading && (
@@ -341,16 +352,6 @@ export default function Produktet() {
                     </tr>
                   ))}
                 </tbody>
-
-                {!loading && !loadError && rows.length > 0 && (
-                  <tfoot className={`dtTotals${refreshing ? " is-stale" : ""}`}>
-                    <tr>
-                      {columns.map(column => (
-                        <Cell key={column.key} column={column} cell={TOTAL_CELLS[column.key](totals)} />
-                      ))}
-                    </tr>
-                  </tfoot>
-                )}
               </table>
             </div>
           </div>

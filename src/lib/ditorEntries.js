@@ -169,12 +169,13 @@ export const averagePerKg = line => (line.sasia ? line.shumaMall / line.sasia : 
 // The Dalje line is `moneyIn`: its lekë came in, so they get a "+".
 // Filtered to Import or Export, the one line is named after it: it holds only those entries.
 // With one Blerësi/Shitësi, each total gets a `share` line under it with its Tjetër (money)
-// part, and the last line is the balance with that party instead: Hyrje - Dalje, as Llogaritë's
-// Detyrimi, whoever the party is. Hyrje is what the owner got from them (goods, payments), Dalje
-// what he gave them (goods, payments, reconciliations charged to them). So - means the party
-// still owes the owner, + that the owner still owes the party. It used to switch to Dalje - Hyrje
-// for a supplier, guessed from the goods in the period alone, so a reconciliation (Tjetër) or a
-// date range could flip its sign. Its kg follow the Diferenca.
+// part, and the last line is the balance with that party instead: Dalje - Hyrje, the same way
+// round as the Diferenca, whoever the party is. Dalje is what the owner gave them (goods,
+// payments, reconciliations charged to them), Hyrje what he got from them (goods, payments). So +
+// means the party still owes the owner (to receive), - that the owner still owes the party (to
+// give), as the owner asked. It once switched sides for a supplier, guessed from the goods in the
+// period alone, so a reconciliation (Tjetër) or a date range could flip its sign. Its kg follow
+// the Diferenca.
 export function totalsLines(totals, filters, { selected = false } = {}) {
   const oneProduct = Boolean(filters.produkti_id);
   const oneParty = Boolean(filters.bleresi_id);
@@ -221,9 +222,9 @@ export function totalsLines(totals, filters, { selected = false } = {}) {
       // A plain hyphen: the PDF's built-in font has no minus sign (−), and garbles the whole line.
       lines.push({
         key: "balance",
-        label: "Gjendja me blerësin/shitësin (Hyrje - Dalje)",
+        label: `Gjendja me blerësin/shitësin (${oneProduct ? "lekë: Dalje - Hyrje, kg: Hyrje - Dalje" : "Dalje - Hyrje"})`,
         sasia,
-        shuma: roundLeke(hyrje.shuma - dalje.shuma),
+        shuma: roundLeke(dalje.shuma - hyrje.shuma),
         average: null,
         difference: true,
         balance: true

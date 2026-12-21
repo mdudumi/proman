@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "./layout/AppLayout.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
+import OwnerOnly from "./auth/OwnerOnly.jsx";
 import KategoriaAdmin from "./pages/KategoriaAdmin.jsx";
 import Login from "./pages/Login.jsx";
 import Paneli from "./pages/Paneli.jsx";
@@ -8,6 +9,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Produktet from "./pages/Produktet.jsx";
 import Bleresit from "./pages/Bleresit.jsx";
 import Vitet from "./pages/Vitet.jsx";
+import PerTeDhene from "./pages/PerTeDhene.jsx";
 import DitorReport from "./components/DitorReport";
 import OperationalReports from "./components/OperationalReports";
 
@@ -33,6 +35,15 @@ export default function App() {
         {/* A key each, so every report starts with its own dates */}
         <Route path="/raportet/faturat" element={<OperationalReports key="daily" view="daily" />} />
         <Route path="/raportet/gjendja" element={<OperationalReports key="stock" view="stock" />} />
+        {/* The owner's own notebook, apart from everything else; anyone else goes to the Paneli */}
+        <Route
+          path="/per-te-dhene"
+          element={
+            <OwnerOnly>
+              <PerTeDhene />
+            </OwnerOnly>
+          }
+        />
         <Route path="/admin/kategoria" element={<KategoriaAdmin />} />
 
         {/* The old addresses, so bookmarks still work */}
