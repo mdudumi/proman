@@ -12,7 +12,7 @@ const TJETER_HINT = "Pa regjistrimet Tjetër: ato janë lëvizje parash, jo kg";
 // The line under a total with its Tjetër part, shown with one Blerësi/Shitësi.
 const SHARE_HINT = "Tjetër: lëvizje parash (pagesa, TVSH, rakordime), pa kg dhe pa kosto për kg";
 // The balance with one Blerësi/Shitësi (totalsLines): what its sign means.
-const BALANCE_HINT = "Minus: blerësi/shitësi ju detyrohet ende. Plus: ju i detyroheni ende atij.";
+const BALANCE_HINT = "Plus: blerësi/shitësi ju detyrohet ende. Minus: ju i detyroheni ende atij.";
 // Across products the totals have no cost per kg, and the difference line no kg (totalsLines).
 const FILTER_HINTS = {
   average: "Kosto për kg shfaqet vetëm kur zgjidhet një produkt",

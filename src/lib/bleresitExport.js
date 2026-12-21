@@ -13,7 +13,7 @@ import { TABLE_MARGIN, contentBox, drawContinuationBand, drawFooter, drawTitleBa
 const LIST_TITLE = "BLERËSIT / SHITËSIT";
 const STATEMENT_TITLE = "KARTELA E BLERËSIT / SHITËSIT";
 // A plain hyphen: the PDF's built-in font has no minus sign (−), and garbles the whole line.
-const NOTE = "Gjendja = Hyrje - Dalje. Minus: blerësi/shitësi ju detyrohet. Plus: ju i detyroheni atij.";
+const NOTE = "Gjendja = Dalje - Hyrje. Plus: blerësi/shitësi ju detyrohet. Minus: ju i detyroheni atij.";
 
 const count = n => n.toLocaleString("en-US");
 const partiesLabel = n => `Totali (${count(n)} blerës/shitës)`;
@@ -33,7 +33,7 @@ function show(column, value) {
   return (column.signed ? plus(value) : "") + formatMoney(value);
 }
 
-// Numbers on the right; a balance red when negative (the party owes) and green when positive.
+// Numbers on the right; a balance green when positive (the party owes) and red when negative.
 function pdfStyle(column, value) {
   if (column.format === "text" || column.format === "date") return {};
   if (typeof value === "number" && value < 0) return { ...right, textColor: RED };

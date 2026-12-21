@@ -7,12 +7,13 @@ import { sortRows } from "./sortRows";
 // (rpc_bleresit, supabase/migrations/20261215_bleresit.sql), and each party's statement.
 // `filters` is { fromDate, toDate, bleresi_id }, with "" for "all".
 //
-// The balance is Hyrje - Dalje, as the dashboard's balance line with one party: Hyrje is what
-// came from the party (goods bought from them, payments received), Dalje what went to them (goods
-// sold to them, payments made, reconciliations charged to them). Import counts as a Hyrje and
-// Export as a Dalje. Negative: the party still owes the owner. Positive: the owner still owes them.
+// The balance is Dalje - Hyrje, as the dashboard's balance line with one party and its Diferenca:
+// Dalje is what went to the party (goods sold to them, payments made, reconciliations charged to
+// them), Hyrje what came from them (goods bought from them, payments received). Import counts as a
+// Hyrje and Export as a Dalje. Positive: the party still owes the owner (to receive). Negative:
+// the owner still owes them (to give).
 
-export const BALANCE_NOTE = "Gjendja = Hyrje − Dalje. Minus: blerësi/shitësi ju detyrohet. Plus: ju i detyroheni atij.";
+export const BALANCE_NOTE = "Gjendja = Dalje − Hyrje. Plus: blerësi/shitësi ju detyrohet. Minus: ju i detyroheni atij.";
 const TJETER_HINT = "Tjetër: lëvizje parash (pagesa, banka, TVSH, rakordime), pa kg";
 const OPENING_HINT = "Gjendja nga regjistrimet para datës Nga";
 
@@ -38,7 +39,9 @@ const leke = value => round(value, 2);
 
 /** A party's row from the database's: its period in and out, and its balance before and after. */
 export function partyRow(row) {
-  const fillestare = leke(number(row.gjendja_fillestare));
+  // The database gives the opening balance as Hyrje - Dalje (20261215_bleresit.sql): turned round
+  // here to Dalje - Hyrje, so the page needs no change to the database.
+  const fillestare = leke(-number(row.gjendja_fillestare));
   const hyrjeMall = number(row.hyrje_mall);
   const hyrjeTjeter = number(row.hyrje_tjeter);
   const daljeMall = number(row.dalje_mall);
@@ -55,7 +58,7 @@ export function partyRow(row) {
     daljeKg: round(number(row.dalje_sasia), 3),
     daljeMall,
     daljeTjeter,
-    gjendja: leke(fillestare + hyrjeMall + hyrjeTjeter - daljeMall - daljeTjeter)
+    gjendja: leke(fillestare + daljeMall + daljeTjeter - hyrjeMall - hyrjeTjeter)
   };
 }
 
@@ -94,8 +97,8 @@ export const sortParties = (rows, sort) => sortRows(rows, sort, "bleresi");
 
 /**
  * The footer: every column added up over the rows, and the balances split by who owes:
- * `perTeMarre`, what the parties still owe the owner (their negative balances, as a positive
- * amount), and `perTePaguar`, what he still owes them.
+ * `perTeMarre`, what the parties still owe the owner (their positive balances), and
+ * `perTePaguar`, what he still owes them (their negative balances, as a positive amount).
  */
 export function partyTotals(rows) {
   const sum = pick => rows.reduce((total, row) => total + pick(row), 0);
@@ -109,8 +112,8 @@ export function partyTotals(rows) {
     daljeMall: leke(sum(row => row.daljeMall)),
     daljeTjeter: leke(sum(row => row.daljeTjeter)),
     gjendja: leke(sum(row => row.gjendja)),
-    perTeMarre: leke(sum(row => (row.gjendja < 0 ? -row.gjendja : 0))),
-    perTePaguar: leke(sum(row => (row.gjendja > 0 ? row.gjendja : 0)))
+    perTeMarre: leke(sum(row => (row.gjendja > 0 ? row.gjendja : 0))),
+    perTePaguar: leke(sum(row => (row.gjendja < 0 ? -row.gjendja : 0)))
   };
 }
 
@@ -149,7 +152,7 @@ export function statementValues(line) {
 
 // What a balance means, in words: who still owes whom.
 export const owesText = balance =>
-  balance < 0 ? "Ju detyrohet ende" : balance > 0 ? "I detyroheni ende" : "Llogari e barazuar";
+  balance > 0 ? "Ju detyrohet ende" : balance < 0 ? "I detyroheni ende" : "Llogari e barazuar";
 
 /**
  * A party's statement: its entries in date order, each with its lekë under Hyrje or Dalje and
@@ -163,7 +166,7 @@ export function statement(entries, opening = 0) {
   const lines = entries.map(entry => {
     const shuma = number(entry.shuma_leke);
     const side = direction(entry.veprimi) === "Hyrje/Blerje" ? "hyrje" : "dalje";
-    balance += side === "hyrje" ? shuma : -shuma;
+    balance += side === "dalje" ? shuma : -shuma;
     totals.count += 1;
     totals[side] += shuma;
     if (!isTjeterEntry(entry)) totals[`${side}Kg`] += number(entry.sasia);

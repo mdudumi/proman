@@ -139,11 +139,11 @@ function PartyList({ dates, reloadKey, onOpen }) {
           ) : (
             <>
               <span><strong>{count(rows.length)}</strong> blerës/shitës</span>
-              <span title="Shuma e gjendjeve negative: sa ju detyrohen blerësit/shitësit">
-                Për të marrë: <strong className="pnNeg">{formatMoney(totals.perTeMarre)} lekë</strong>
+              <span title="Shuma e gjendjeve pozitive: sa ju detyrohen blerësit/shitësit">
+                Për të marrë: <strong className="pnPos">{formatMoney(totals.perTeMarre)} lekë</strong>
               </span>
-              <span title="Shuma e gjendjeve pozitive: sa u detyroheni blerësve/shitësve">
-                Për të paguar: <strong className="pnPos">{formatMoney(totals.perTePaguar)} lekë</strong>
+              <span title="Shuma e gjendjeve negative: sa u detyroheni blerësve/shitësve">
+                Për të paguar: <strong className="pnNeg">{formatMoney(totals.perTePaguar)} lekë</strong>
               </span>
             </>
           )}
@@ -389,7 +389,7 @@ function Statement({ party, partyName, namesLoading, dates, reloadKey, onBack })
 }
 
 /**
- * Blerësit/Shitësit: the balance with every buyer and seller (Hyrje - Dalje, minus: they owe the
+ * Blerësit/Shitësit: the balance with every buyer and seller (Dalje - Hyrje, plus: they owe the
  * owner), and each one's statement. The party picked is in the address (?bleresi=<id>), so the
  * browser's Back goes from a statement to the list; the dates stay when switching between them.
  */
