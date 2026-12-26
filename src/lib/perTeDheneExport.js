@@ -3,10 +3,6 @@ import autoTable from "jspdf-autotable";
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import {
-  BALANCE_COLUMNS,
-  BALANCE_NOTE,
-  DATES_NOTE,
-  NOTE_COLUMNS,
   NOTE_LABEL_SPAN,
   balanceTotalValues,
   balanceValues,
@@ -22,8 +18,6 @@ import { TABLE_MARGIN, contentBox, drawContinuationBand, drawFooter, drawTitleBa
 // as filtered on screen, each with its Totali rows for every currency.
 
 const TITLE = "LEKËT QË KAM PËR TË DHËNË";
-// A plain hyphen: the PDF's built-in font has no minus sign (−), and garbles the whole line.
-const NOTES = [BALANCE_NOTE.replace(/−/g, "-"), DATES_NOTE];
 
 const RED = [185, 28, 28];
 const GREEN = [21, 128, 61];
@@ -34,7 +28,7 @@ const isNumber = column => column.format === "money" || column.format === "signe
 
 // What is still to give in each currency: "-4,000 EUR   |   0 USD"
 const summary = totals =>
-  totals.length ? `Mbetet: ${totals.map(t => `${signed(t.mbetet)} ${currencyUnit(t.monedha)}`).join("   |   ")}` : "Mbetet: asnjë shënim";
+  totals.length ? `Detyrimi: ${totals.map(t => `${signed(t.mbetet)} ${currencyUnit(t.monedha)}`).join("   |   ")}` : "Detyrimi: asnjë shënim";
 
 function show(column, value) {
   if (value == null) return "—";
@@ -88,7 +82,8 @@ function pdfSection(doc, text, y) {
 }
 
 /**
- * @param view  { balances, balanceTotals, notes, noteTotals }, as the page shows them
+ * @param view  { balancesTitle, balanceColumns, balances, balanceTotals, noteColumns, notes, noteTotals },
+ *              as the page shows them
  * @param meta  { filters, fileBase }: the filters in words, and the file's name
  */
 export function exportNotesPdf(view, meta) {
@@ -103,18 +98,16 @@ export function exportNotesPdf(view, meta) {
   doc.text(`Gjeneruar: ${new Date().toLocaleString("sq-AL")}`, box.right, y, { align: "right" });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.4);
-  for (const text of [meta.filters, ...NOTES]) {
-    y += 4.5;
-    doc.text(doc.splitTextToSize(text, box.width), box.left, y);
-  }
+  y += 4.5;
+  doc.text(doc.splitTextToSize(meta.filters, box.width), box.left, y);
 
-  y = pdfSection(doc, "Sipas furnitorit", y + 9);
+  y = pdfSection(doc, view.balancesTitle, y + 9);
   y = pdfTable(doc, {
     startY: y,
-    head: [BALANCE_COLUMNS.map(column => column.label)],
-    body: view.balances.length ? view.balances.map(row => cells(BALANCE_COLUMNS, balanceValues(row))) : emptyBody(BALANCE_COLUMNS.length),
+    head: [view.balanceColumns.map(column => column.label)],
+    body: view.balances.length ? view.balances.map(row => cells(view.balanceColumns, balanceValues(row))) : emptyBody(view.balanceColumns.length),
     foot: view.balanceTotals.map(total => {
-      const [label, ...rest] = cells(BALANCE_COLUMNS, balanceTotalValues(total));
+      const [label, ...rest] = cells(view.balanceColumns, balanceTotalValues(total));
       return [{ ...label, styles: { halign: "left" } }, ...rest];
     }),
     columnStyles: { 0: { cellWidth: 80 } }
@@ -123,13 +116,13 @@ export function exportNotesPdf(view, meta) {
   y = pdfSection(doc, "Shënimet", y + 10);
   pdfTable(doc, {
     startY: y,
-    head: [NOTE_COLUMNS.map(column => column.label)],
-    body: view.notes.length ? view.notes.map(note => cells(NOTE_COLUMNS, noteValues(note))) : emptyBody(NOTE_COLUMNS.length),
+    head: [view.noteColumns.map(column => column.label)],
+    body: view.notes.length ? view.notes.map(note => cells(view.noteColumns, noteValues(note))) : emptyBody(view.noteColumns.length),
     foot: view.noteTotals.map(total => {
       const values = noteTotalValues(total);
       return [
         { content: values.label, colSpan: NOTE_LABEL_SPAN, styles: { halign: "left" } },
-        ...cells(NOTE_COLUMNS.slice(NOTE_LABEL_SPAN), values)
+        ...cells(view.noteColumns.slice(NOTE_LABEL_SPAN), values)
       ];
     }),
     columnStyles: { 0: { cellWidth: 20 }, 4: { cellWidth: 70 } }
@@ -164,7 +157,7 @@ const excelValue = (column, value) => (value == null ? "—" : column.format ===
 function addSheet(workbook, { name, info, columns, rows, footers }) {
   const sheet = workbook.addWorksheet(name);
 
-  [...info, ...NOTES].forEach((text, i) => {
+  info.forEach((text, i) => {
     const row = sheet.addRow([text]);
     sheet.mergeCells(row.number, 1, row.number, columns.length);
     row.getCell(1).font = i === 0 ? { bold: true, size: 14, color: { argb: "0F172A" } } : { size: 10, color: { argb: "334155" } };
@@ -204,15 +197,15 @@ function addSheet(workbook, { name, info, columns, rows, footers }) {
   });
 }
 
-/** The same as exportNotesPdf, as a workbook with two sheets: "Sipas furnitorit" and "Shënimet". */
+/** The same as exportNotesPdf, as a workbook with two sheets: the balances and the notes. */
 export async function exportNotesExcel(view, meta) {
   const workbook = new ExcelJS.Workbook();
   const info = [TITLE, `${summary(view.balanceTotals)}   |   Gjeneruar: ${new Date().toLocaleString("sq-AL")}`, meta.filters];
 
   addSheet(workbook, {
-    name: "Sipas furnitorit",
+    name: view.balancesTitle,
     info,
-    columns: BALANCE_COLUMNS,
+    columns: view.balanceColumns,
     rows: view.balances.map(balanceValues),
     footers: view.balanceTotals.map(balanceTotalValues)
   });
@@ -220,12 +213,12 @@ export async function exportNotesExcel(view, meta) {
   addSheet(workbook, {
     name: "Shënimet",
     info,
-    columns: NOTE_COLUMNS,
+    columns: view.noteColumns,
     rows: view.notes.map(noteValues),
     // The label goes in the first column, the amounts under theirs.
     footers: view.noteTotals.map(total => {
       const values = noteTotalValues(total);
-      return { [NOTE_COLUMNS[0].key]: values.label, monedha: values.monedha, detyrim: values.detyrim, pagese: values.pagese };
+      return { [view.noteColumns[0].key]: values.label, monedha: values.monedha, detyrim: values.detyrim, pagese: values.pagese };
     })
   });
 
