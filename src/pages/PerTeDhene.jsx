@@ -16,6 +16,7 @@ import {
   deleteNote,
   fetchNotes,
   filterNotes,
+  groupByName,
   names,
   noteTotalValues,
   noteValues,
@@ -129,7 +130,7 @@ export default function PerTeDhene() {
   const trips = useMemo(() => names(notes, "udhetimi"), [notes]);
   // The balances count every note the other filters keep, whatever the dates.
   const balanceNotes = useMemo(() => filterNotes(notes, filters, { withDates: false }), [notes, filters]);
-  const shownNotes = useMemo(() => filterNotes(notes, filters), [notes, filters]);
+  const shownNotes = useMemo(() => groupByName(filterNotes(notes, filters)), [notes, filters]);
   const balances = useMemo(() => supplierBalances(balanceNotes), [balanceNotes]);
   const balanceTotals = useMemo(() => currencyTotals(balanceNotes), [balanceNotes]);
   const noteTotals = useMemo(() => currencyTotals(shownNotes), [shownNotes]);

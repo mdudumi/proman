@@ -32,13 +32,14 @@ const round = value => Math.round(value * 100) / 100 || 0;
 // Names are typed freely, so " agro  italia" and "Agro Italia" are the same supplier.
 export const nameKey = name => String(name ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("sq");
 
-// The owner's notes, newest first. The database gives only their own (its access rule).
+// The owner's notes, oldest first, like the lines of a paper notebook. The database gives only
+// their own (its access rule).
 export async function fetchNotes() {
   const { data, error } = await supabase
     .from("per_te_dhene")
     .select("id, data, lloji, furnitori, shuma, monedha, menyra, udhetimi, pershkrimi, created_at")
-    .order("data", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("data", { ascending: true })
+    .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map(note => ({ ...note, shuma: Number(note.shuma) || 0 }));
 }
@@ -91,14 +92,21 @@ export function filterNotes(notes, filters, { withDates = true } = {}) {
 }
 
 /**
+ * The notes with each name's together, by name as in the balances, whatever their dates. Within a
+ * name they keep the order they came in: oldest first.
+ */
+export const groupByName = notes =>
+  [...notes].sort((a, b) => nameKey(a.furnitori).localeCompare(nameKey(b.furnitori), "sq"));
+
+/**
  * The suppliers or the trips written so far, as SearchSelect takes them: { id: nameKey, name },
- * by name. Each shows as it was last written (the notes come newest first).
+ * by name. Each shows as it was last written (the notes come oldest first, so the later one wins).
  */
 export function names(notes, field) {
   const seen = new Map();
   for (const note of notes) {
     const id = nameKey(note[field]);
-    if (id && !seen.has(id)) seen.set(id, { id, name: String(note[field]).trim().replace(/\s+/g, " ") });
+    if (id) seen.set(id, { id, name: String(note[field]).trim().replace(/\s+/g, " ") });
   }
   return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, "sq"));
 }
