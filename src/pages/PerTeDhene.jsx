@@ -4,12 +4,14 @@ import {
   BALANCE_NOTE,
   CURRENCIES,
   DATES_NOTE,
+  DEFAULT_ROLE,
   KINDS,
   NOTE_COLUMNS,
   NOTE_LABEL_SPAN,
   NO_FILTERS,
   balanceTotalValues,
   balanceValues,
+  balancesTitle,
   currencyLabel,
   currencyTotals,
   currencyUnit,
@@ -22,8 +24,11 @@ import {
   noteValues,
   notesWord,
   owesText,
+  partyLabel,
   suppliersWord,
-  supplierBalances
+  supplierBalances,
+  typedRole,
+  withParty
 } from "../lib/perTeDhene";
 import { exportNotesExcel, exportNotesPdf } from "../lib/perTeDheneExport";
 import { formatDate, todayIso } from "../lib/dates";
@@ -102,7 +107,7 @@ function Card({ total }) {
       </div>
       <div className="pnCardSub">{owesText(total.mbetet)}</div>
       <div className="pnCardSub">
-        Detyrime {formatMoney(total.detyrime)} · Pagesa {formatMoney(total.pagesa)} · {suppliersWord(total.suppliers)}
+        Detyrime {formatMoney(total.detyrime)} · Pagesa {formatMoney(total.pagesa)} · {suppliersWord(total.suppliers, total.party)}
       </div>
     </div>
   );
@@ -135,6 +140,11 @@ export default function PerTeDhene() {
   const balanceTotals = useMemo(() => currencyTotals(balanceNotes), [balanceNotes]);
   const noteTotals = useMemo(() => currencyTotals(shownNotes), [shownNotes]);
 
+  // The names' column is called what the names in the table are: Furnitori, Individ, ...
+  const balanceParty = partyLabel(balanceNotes);
+  const balanceColumns = withParty(BALANCE_COLUMNS, balanceParty);
+  const noteColumns = withParty(NOTE_COLUMNS, partyLabel(shownNotes));
+
   const setFilter = (field, value) => setFilters(prev => ({ ...prev, [field]: value }));
   const reload = () => setVersion(n => n + 1);
 
@@ -157,7 +167,7 @@ export default function PerTeDhene() {
     const meta = {
       filters:
         [
-          filters.furnitori && `Furnitori: ${nameOf(suppliers, filters.furnitori)}`,
+          filters.furnitori && `${typedRole(notes, filters.furnitori) || DEFAULT_ROLE}: ${nameOf(suppliers, filters.furnitori)}`,
           filters.udhetimi && `Udhëtimi / Marrëveshja: ${nameOf(trips, filters.udhetimi)}`,
           filters.monedha && `Monedha: ${currencyLabel(filters.monedha)}`,
           dated &&
@@ -167,7 +177,15 @@ export default function PerTeDhene() {
           .join("   |   ") || "Të gjitha shënimet, pa filtra",
       fileBase: `leket-per-te-dhene_${todayIso()}`
     };
-    const view = { balances, balanceTotals, notes: shownNotes, noteTotals };
+    const view = {
+      balancesTitle: balancesTitle(balanceParty),
+      balanceColumns,
+      balances,
+      balanceTotals,
+      noteColumns,
+      notes: shownNotes,
+      noteTotals
+    };
     runExport(kind, () => (kind === "excel" ? exportNotesExcel(view, meta) : exportNotesPdf(view, meta)));
   }
 
@@ -202,7 +220,7 @@ export default function PerTeDhene() {
               />
               <div className="dtFiltersGrid ptdFilters">
                 <div>
-                  <label>Furnitori</label>
+                  <label>{partyLabel(notes)}</label>
                   <SearchSelect value={filters.furnitori} onChange={value => setFilter("furnitori", value)} options={suppliers} placeholder="Të gjithë" loading={loading} />
                 </div>
                 <div>
@@ -261,7 +279,7 @@ export default function PerTeDhene() {
                   <Skeleton width={220} height={14} />
                 ) : (
                   <>
-                    <span><strong>{suppliersWord(new Set(balances.map(row => row.key)).size)}</strong></span>
+                    <span><strong>{suppliersWord(new Set(balances.map(row => row.key)).size, balanceParty)}</strong></span>
                     <span><strong>{notesWord(shownNotes.length)}</strong> në listë</span>
                   </>
                 )}
@@ -271,12 +289,12 @@ export default function PerTeDhene() {
 
             <RefreshBar active={refreshing} />
 
-            <h2 className="ptdHeading">Sipas furnitorit</h2>
+            <h2 className="ptdHeading">{balancesTitle(balanceParty)}</h2>
             <div className="dtScroll ptdScroll ptdScroll--short">
               <table className="dtTable ptdTable" ref={stickyRows}>
                 <thead>
                   <tr>
-                    {BALANCE_COLUMNS.map(column => (
+                    {balanceColumns.map(column => (
                       <th key={column.key} className={isNumber(column) ? "num" : undefined} title={column.hint}>
                         {column.label}
                       </th>
@@ -290,7 +308,7 @@ export default function PerTeDhene() {
                       const values = balanceTotalValues(total);
                       return (
                         <tr key={total.monedha}>
-                          {BALANCE_COLUMNS.map((column, i) => (
+                          {balanceColumns.map((column, i) => (
                             <td key={column.key} className={cellClass(column, values[column.key])} data-label={i ? column.label : undefined}>
                               {show(column, values[column.key])}
                             </td>
@@ -302,7 +320,7 @@ export default function PerTeDhene() {
                 )}
 
                 <tbody className={refreshing ? "is-refreshing" : undefined} aria-busy={loading}>
-                  {loading && <SkeletonRows rows={4} columns={BALANCE_COLUMNS.map(c => (isNumber(c) ? "num" : "text"))} rowHeight={ROW_HEIGHT} />}
+                  {loading && <SkeletonRows rows={4} columns={balanceColumns.map(c => (isNumber(c) ? "num" : "text"))} rowHeight={ROW_HEIGHT} />}
                   {error && <LoadError colSpan={BALANCE_COLUMNS.length} error={error} retry={source.retry} />}
                   {ready && balances.length === 0 && <EmptyRow colSpan={BALANCE_COLUMNS.length} anyNotes={anyNotes} />}
                   {ready &&
@@ -315,7 +333,7 @@ export default function PerTeDhene() {
                           className={`ptdRow${chosen ? " is-selected" : ""}`}
                           onClick={() => setFilter("furnitori", chosen ? "" : row.key)}
                         >
-                          {BALANCE_COLUMNS.map(column =>
+                          {balanceColumns.map(column =>
                             column.key === "furnitori" ? (
                               <td key={column.key} title={row.furnitori}>
                                 <button
@@ -324,7 +342,7 @@ export default function PerTeDhene() {
                                     event.stopPropagation();
                                     setFilter("furnitori", chosen ? "" : row.key);
                                   }}
-                                  title={chosen ? "Shfaq të gjithë furnitorët" : "Shfaq vetëm shënimet e këtij furnitori"}
+                                  title={chosen ? "Shfaq të gjithë" : "Shfaq vetëm shënimet e këtij emri"}
                                 >
                                   {row.furnitori}
                                 </button>
@@ -347,7 +365,7 @@ export default function PerTeDhene() {
               <table className="dtTable ptdTable ptdTable--notes" ref={stickyRows}>
                 <thead>
                   <tr>
-                    {NOTE_COLUMNS.map(column => (
+                    {noteColumns.map(column => (
                       <th key={column.key} className={isNumber(column) ? "num" : undefined}>
                         {column.label}
                       </th>
@@ -390,7 +408,7 @@ export default function PerTeDhene() {
                       const values = noteValues(note);
                       return (
                         <tr key={note.id}>
-                          {NOTE_COLUMNS.map(column => (
+                          {noteColumns.map(column => (
                             <td
                               key={column.key}
                               className={cellClass(column, values[column.key])}
@@ -422,6 +440,7 @@ export default function PerTeDhene() {
         <PerTeDheneForm
           note={editing.note}
           kind={editing.kind}
+          notes={notes}
           suppliers={suppliers}
           trips={trips}
           onClose={() => setEditing(null)}

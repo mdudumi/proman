@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { CURRENCIES, KINDS, METHODS, isValidNote, saveNote } from "../lib/perTeDhene";
+import { CURRENCIES, DEFAULT_ROLE, KINDS, METHODS, isValidNote, nameKey, names, saveNote, typedRole } from "../lib/perTeDhene";
 import { todayIso } from "../lib/dates";
 import AmountInput from "./AmountInput";
 import DatePicker from "./DatePicker";
@@ -58,9 +58,10 @@ const CURRENCY_OPTIONS = Object.fromEntries(CURRENCIES.map(currency => [currency
  * The form for one note of "Lekët që kam për të dhënë", in a dialog: a new one of `kind`
  * (detyrim or pagese), or `note` to change. Saving needs the internet: if it fails, what was
  * typed stays, with a message. `suppliers` and `trips` ({ id, name }) are offered as the names
- * are typed; any other name can be written too.
+ * are typed; any other name can be written too. So can what the name is (Furnitor, Individ, ...):
+ * it belongs to the name, so it's filled in from `notes`, all the notes, and saved on all of them.
  */
-export default function PerTeDheneForm({ note, kind = "detyrim", suppliers, trips, onSaved, onClose }) {
+export default function PerTeDheneForm({ note, kind = "detyrim", notes, suppliers, trips, onSaved, onClose }) {
   const ids = useId();
   const [form, setForm] = useState(() =>
     note
@@ -90,6 +91,8 @@ export default function PerTeDheneForm({ note, kind = "detyrim", suppliers, trip
 
   const setField = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
   const valid = isValidNote(form);
+  // Until it's typed here, what the name already is.
+  const role = form.roli ?? typedRole(notes, nameKey(form.furnitori));
   const payment = form.lloji === "pagese";
   const title = note ? "Ndrysho shënimin" : payment ? "Shto pagesë" : "Shto detyrim";
 
@@ -99,7 +102,7 @@ export default function PerTeDheneForm({ note, kind = "detyrim", suppliers, trip
     setSaving(true);
     setError("");
     try {
-      await saveNote(note?.id, form);
+      await saveNote(note?.id, { ...form, roli: role }, notes);
     } catch (err) {
       setError(err.message || String(err));
       setSaving(false);
@@ -120,19 +123,37 @@ export default function PerTeDheneForm({ note, kind = "detyrim", suppliers, trip
             <p className="ptdHint">{KIND_HINTS[form.lloji]}</p>
           </div>
 
-          <div className="field">
+          <div className="field field--span2">
             <label>Data</label>
             <DatePicker value={form.data} onChange={value => setField("data", value)} />
           </div>
 
           <div className="field">
-            <label htmlFor={`${ids}-furnitori`}>Furnitori</label>
+            <label htmlFor={`${ids}-roli`}>Kush është (Furnitor, Individ…)</label>
+            <input
+              id={`${ids}-roli`}
+              list={`${ids}-rolet`}
+              value={role}
+              onChange={e => setField("roli", e.target.value)}
+              placeholder={DEFAULT_ROLE}
+              maxLength={40}
+              autoComplete="off"
+            />
+            <datalist id={`${ids}-rolet`}>
+              {names([{ roli: DEFAULT_ROLE }, { roli: "Individ" }, ...notes], "roli").map(option => (
+                <option key={option.id} value={option.name} />
+              ))}
+            </datalist>
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${ids}-furnitori`}>{role.trim() || DEFAULT_ROLE}</label>
             <input
               id={`${ids}-furnitori`}
               list={`${ids}-furnitoret`}
               value={form.furnitori}
               onChange={e => setField("furnitori", e.target.value)}
-              placeholder="Emri i furnitorit"
+              placeholder="Emri"
               autoComplete="off"
               required
             />
