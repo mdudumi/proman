@@ -4,8 +4,6 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import {
   BALANCE_COLUMNS,
-  BALANCE_NOTE,
-  DATES_NOTE,
   NOTE_COLUMNS,
   NOTE_LABEL_SPAN,
   balanceTotalValues,
@@ -22,8 +20,6 @@ import { TABLE_MARGIN, contentBox, drawContinuationBand, drawFooter, drawTitleBa
 // as filtered on screen, each with its Totali rows for every currency.
 
 const TITLE = "LEKËT QË KAM PËR TË DHËNË";
-// A plain hyphen: the PDF's built-in font has no minus sign (−), and garbles the whole line.
-const NOTES = [BALANCE_NOTE.replace(/−/g, "-"), DATES_NOTE];
 
 const RED = [185, 28, 28];
 const GREEN = [21, 128, 61];
@@ -34,7 +30,7 @@ const isNumber = column => column.format === "money" || column.format === "signe
 
 // What is still to give in each currency: "-4,000 EUR   |   0 USD"
 const summary = totals =>
-  totals.length ? `Mbetet: ${totals.map(t => `${signed(t.mbetet)} ${currencyUnit(t.monedha)}`).join("   |   ")}` : "Mbetet: asnjë shënim";
+  totals.length ? `Detyrimi: ${totals.map(t => `${signed(t.mbetet)} ${currencyUnit(t.monedha)}`).join("   |   ")}` : "Detyrimi: asnjë shënim";
 
 function show(column, value) {
   if (value == null) return "—";
@@ -103,10 +99,8 @@ export function exportNotesPdf(view, meta) {
   doc.text(`Gjeneruar: ${new Date().toLocaleString("sq-AL")}`, box.right, y, { align: "right" });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.4);
-  for (const text of [meta.filters, ...NOTES]) {
-    y += 4.5;
-    doc.text(doc.splitTextToSize(text, box.width), box.left, y);
-  }
+  y += 4.5;
+  doc.text(doc.splitTextToSize(meta.filters, box.width), box.left, y);
 
   y = pdfSection(doc, "Sipas furnitorit", y + 9);
   y = pdfTable(doc, {
@@ -164,7 +158,7 @@ const excelValue = (column, value) => (value == null ? "—" : column.format ===
 function addSheet(workbook, { name, info, columns, rows, footers }) {
   const sheet = workbook.addWorksheet(name);
 
-  [...info, ...NOTES].forEach((text, i) => {
+  info.forEach((text, i) => {
     const row = sheet.addRow([text]);
     sheet.mergeCells(row.number, 1, row.number, columns.length);
     row.getCell(1).font = i === 0 ? { bold: true, size: 14, color: { argb: "0F172A" } } : { size: 10, color: { argb: "334155" } };
